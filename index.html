@@ -8708,6 +8708,439 @@ SKIN_ATK.paleheart=(t)=>{const cx=320,cy=118,k=Math.min(1,t/.2);g.globalAlpha=Ma
   for(let i=0;i<12;i++){const a=i*Math.PI/6+t*2.5,r=30+t*190;heartAt(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,6,'#ffffff');}g.globalAlpha=1;};
 SKIN_ATK.legendhero=SKIN_ATK.legendhero||((t)=>{if(typeof exKnifeArc==='function')exKnifeArc(t,'#ffd34d');});
 
+// =====================================================================================
+// NEW MONSTERS, batch E (Ibrahim picked all 12): FIZZLE, CRUMBLE, NIBBLES, TANGLEWOOD, GRUMBLEWEED,
+// SNOOZE, DRIBBLE, WAXY, PUDDLE, STAPLES, BOOMBOX, MIDNIGHT. 48x48 black-and-white pixel art.
+// =====================================================================================
+const ncE_O={w:48,h:48,scale:3};
+// two dot eyes + a mouth; mood: 0 calm, 1 worried, 2 happy, 3 sleepy
+function ncE_face(p,x,y,mood,gap){gap=gap||7;const L=x-((gap/2)|0),Rr=x+((gap/2)|0)+(gap%2);
+  if(mood===3){p.line(L-1,y,L+1,y,1);p.line(Rr-1,y,Rr+1,y,1);}else{p.rect(L,y-1,2,2,1);p.rect(Rr-1,y-1,2,2,1);}
+  if(mood===1){p.line(L-1,y-3,L+2,y-4,1);p.line(Rr+1,y-3,Rr-2,y-4,1);p.line(x-2,y+4,x+2,y+4,1);p.px(x-3,y+5,1);p.px(x+3,y+5,1);}
+  else if(mood===2){p.px(x-3,y+3,1);p.line(x-2,y+4,x+2,y+4,1);p.px(x+3,y+3,1);}
+  else if(mood===3){p.ell(x,y+4,1,1,1);}else{p.line(x-1,y+4,x+1,y+4,1);}}
+
+// FIZZLE: a firework rocket that is scared of going off
+function ncE_fizzle(p,f,ph){const sh=[0,1,0,-1][f],cx=24+sh;
+  // the stick
+  p.rect(cx-1,34,2,13,8);
+  // tube with paper stripes
+  p.rect(cx-7,14,14,22,2);for(let y=29;y<34;y+=4)p.rect(cx-7,y,14,2,8);
+  // pointy cap
+  p.poly([[cx-8,15],[cx,3],[cx+8,15]],2);
+  // fuse, wiggling, with a spark that keeps almost catching
+  p.line(cx,3,cx+2+sh,0,4);
+  p.outline(1);
+  for(let y=29;y<34;y+=4){p.line(cx-6,y,cx+6,y,1);}p.line(cx-6,15,cx+6,15,1);
+  p.line(cx-4,7,cx+4,13,4);
+  if(f%2||ph>=3){p.px(cx+3+sh,0,2);p.px(cx+4+sh,1,2);p.px(cx+2+sh,1,8);}
+  // shaky little arms
+  p.line(cx-8,24,cx-12,21+sh,1);p.line(cx+7,24,cx+11,21-sh,1);
+  ncE_face(p,cx,21,ph>=3?1:(f===2?1:0),6);
+  // sweat drops when nervous
+  if(ph>=2){p.px(cx-10,14,8);p.px(cx-10,15,8);}if(ph>=3){p.px(cx+10,12,8);p.px(cx+10,13,8);}}
+
+// CRUMBLE: a sandcastle that wants to stay standing before the tide comes
+function ncE_crumble(p,f,ph){const b=[0,0,1,0][f],lost=ph>=3?3:ph>=2?1:0;
+  // base mound
+  p.ell(24,42,20,5,8);
+  // main keep and two side towers
+  p.rect(14,22+b,20,20-b,2);p.rect(6,28+b,9,14-b,2);p.rect(33,28+b,9,14-b,2);
+  // battlements
+  for(const x of[14,19,24,29])p.rect(x,19+b,3,3,2);
+  for(const x of[6,10])p.rect(x,25+b+(lost>=1&&x===6?2:0),3,3,2);for(const x of[33,37])p.rect(x,25+b,3,3,2);
+  // a tiny flag on a stick
+  p.line(24,19+b,24,8+b,4);p.poly([[25,8+b],[32,10+b+(f%2)],[25,13+b]],2);
+  p.outline(1);
+  // door, windows, sand speckles
+  p.rect(21,34,6,8,1);p.ell(24,34,3,2,1);
+  for(const[x,y]of[[9,33],[37,34],[17,26],[30,27],[12,38],[35,39],[28,40]])p.px(x,y+b,4);
+  // crumbling corner and a sand trickle as it gets worried
+  if(lost>=1){p.px(6,28+b,0);p.px(7,28+b,0);}
+  if(lost>=3){p.px(41,30,0);p.px(40,31,0);p.px(41,32,0);for(let y=33;y<41;y+=2)p.px(42,y+(f%2),4);}
+  ncE_face(p,24,28+b,ph>=3?1:0,7);
+  // a wave creeping in at the bottom
+  if(ph>=2){for(let x=2;x<46;x++){const y=46+Math.round(Math.sin(x*.5+f*1.5));if(y<48)p.px(x,y,8);}}}
+
+// NIBBLES: a hungry lunchbox that eats anything you drop
+function ncE_nibbles(p,f,ph){const op=[2,6,2,0][f];
+  // handle
+  p.rect(18,6,12,3,8);p.rect(17,8,2,5,8);p.rect(29,8,2,5,8);
+  // lid (opens like a mouth)
+  p.rect(8,12-op,32,9,2);
+  // bottom box
+  p.rect(8,22,32,20,2);
+  // little legs
+  p.rect(12,42,4,4,8);p.rect(32,42,4,4,8);
+  p.outline(1);
+  // mouth inside when open, with a sandwich crust tooth
+  if(op>0){p.rect(9,21-op+1,30,op,1);p.rect(13,21-op+1,4,2,2);p.rect(31,21-op+1,4,2,2);}
+  // latch and a sticker
+  p.rect(22,22,4,3,4);p.ell(36,38,2,2,8);p.px(36,38,1);
+  // eyes on the lid
+  const ey=30;if(f===3&&ph<3){p.line(15,ey,19,ey,1);p.line(29,ey,33,ey,1);}else{p.rect(16,ey-2,3,4,1);p.rect(29,ey-2,3,4,1);p.px(16,ey-2,2);p.px(29,ey-2,2);}
+  if(op>2){p.ell(24,21,4,1,8);}p.line(19,35,29,35,1);p.px(18,34,1);p.px(30,34,1);
+  // crumbs around its mouth, and a drool drop when it's starving
+  p.px(36,25,4);p.px(11,26,4);if(ph>=2){p.px(38,24,8);p.px(38,25,8);}
+  // tummy rumble lines
+  if(ph>=3){p.line(42,30,45,29,4);p.line(42,34,46,34,4);}}
+
+// TANGLEWOOD: headphones with knotted cables that just want to be untangled
+function ncE_tanglewood(p,f,ph){const b=[0,1,0,1][f];
+  // headband arc
+  for(let a=0;a<=Math.PI;a+=.04){const x=Math.round(24-Math.cos(a)*15),y=Math.round(20-Math.sin(a)*14)+b;p.rect(x-1,y-1,3,3,2);}
+  // ear cups
+  p.ell(9,22+b,6,8,2);p.ell(39,22+b,6,8,2);
+  // the knot of cable underneath
+  const knot=ph>=3?8:ph>=2?7:6;
+  p.ell(24,38,knot,5,8);
+  p.outline(1);
+  // cushions
+  p.ell(9,22+b,3,5,8);p.ell(39,22+b,3,5,8);
+  // cable from each cup down into the knot, loopy
+  for(let t=0;t<1;t+=.03){const x=Math.round(9+t*13+Math.sin(t*12+f)*3),y=Math.round(30+b+t*8);p.px(x,y,1);}
+  for(let t=0;t<1;t+=.03){const x=Math.round(39-t*13+Math.sin(t*12-f)*3),y=Math.round(30+b+t*8);p.px(x,y,1);}
+  // loops inside the knot
+  for(let i=0;i<3;i++){p.ell(20+i*4,38,2,2,1);}
+  p.line(24,43,26,47,1);p.rect(25,46,3,2,4);// the plug, dangling
+  // a face in the middle of the band
+  ncE_face(p,24,12+b,ph>=3?1:(f===2?2:0),6);
+  // a music note floating up
+  if(f%2){p.line(33,5,33,9,1);p.rect(31,9,2,2,1);p.px(34,5,1);}}
+
+// GRUMBLEWEED: a grumpy tumbleweed that never gets to stop rolling
+function ncE_grumbleweed(p,f,ph){const rot=f*.7,cy=24+[0,-1,0,1][f];
+  p.ell(24,cy,17,16,8);
+  p.outline(1);
+  // twigs criss-crossing (they turn as it rolls)
+  for(let i=0;i<6;i++){const a=rot+i*1.05,r=15;p.line(Math.round(24+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*.9),Math.round(24-Math.cos(a+.9)*r),Math.round(cy-Math.sin(a+.9)*r*.9),1);}
+  // a hollow in the middle for its face
+  p.ell(24,cy+1,10,7,2);
+  // thick angry eyebrows, squinty eyes, frown
+  p.line(17,cy-3,22,cy-1,1);p.line(31,cy-3,26,cy-1,1);
+  p.rect(19,cy,2,2,1);p.rect(27,cy,2,2,1);
+  if(ph>=3){p.line(21,cy+4,27,cy+4,1);}else{p.px(20,cy+5,1);p.line(21,cy+4,27,cy+4,1);p.px(28,cy+5,1);}
+  // dust behind it
+  for(const[x,y]of[[3,40],[6,43],[1,44],[44,41]])if((x+f)%2)p.px(x,y,8);
+  // a tiny hat if it's calming down... no, it wants one
+  if(ph>=2){p.px(24,cy-15,2);p.px(23,cy-15,2);}}
+
+// SNOOZE: an alarm clock that wants to sleep in for once
+function ncE_snooze(p,f,ph){const ring=f%2&&ph<3,j=ring?(f===1?-1:1):0;
+  // bells on top
+  p.ell(12+j,9,6,5,2);p.ell(36-j,9,6,5,2);p.rect(23,4,2,4,8);
+  // round body
+  p.ell(24,27,17,17,2);
+  // feet
+  p.rect(10,42,5,4,8);p.rect(33,42,5,4,8);
+  p.outline(1);
+  // clock face rim and ticks
+  p.ell(24,27,13,13,1);p.ell(24,27,11,11,2);
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;p.px(Math.round(24+Math.cos(a)*9),Math.round(27+Math.sin(a)*9),1);}
+  // hands (sleepy: pointing down to the 6 and the 7)
+  p.line(24,27,24,34,1);p.line(24,27,21,32,1);p.px(24,27,1);
+  // drowsy eyes and a yawn
+  p.line(17,21,20,21,1);p.line(28,21,31,21,1);if(ph<3){p.px(17,20,1);p.px(31,20,1);}
+  if(f===2){p.ell(29,32,2,2,1);}
+  // Zz floating off
+  if(!ring){p.line(39,1,42,1,1);p.line(42,1,39,4,1);p.line(39,4,42,4,1);p.px(44,6,1);p.px(45,6,1);p.px(45,7,1);p.px(44,8,1);p.px(45,8,1);}
+  else{p.line(4,3,1,0,4);p.line(44,3,47,0,4);p.line(3,8,0,8,4);p.line(45,8,47,8,4);}}
+
+// DRIBBLE: a basketball that keeps missing the hoop and losing confidence
+function ncE_dribble(p,f,ph){const by=[4,0,4,9][f],sq=f===3?2:0,cy=20+by;
+  // shadow on the floor
+  p.ell(24,45,9-(by>>1),2,5);
+  p.ell(24,cy,14+sq,14-sq,8);
+  p.outline(1);
+  // seams
+  p.line(24,cy-14+sq,24,cy+14-sq,1);p.line(10-sq,cy,38+sq,cy,1);
+  for(let t=-1;t<=1;t+=.08){p.px(Math.round(15+Math.abs(t)*-3),Math.round(cy+t*12),1);p.px(Math.round(33+Math.abs(t)*3),Math.round(cy+t*12),1);}
+  // a hollow for the face
+  p.ell(24,cy+3,6,4,2);
+  ncE_face(p,24,cy+2,ph>=3?1:ph>=2?1:2,6);
+  // sweatband
+  p.rect(12,cy-8,24,2,2);p.line(12,cy-8,35,cy-8,4);}
+
+// WAXY: a melting crayon that wants to draw one last masterpiece
+function ncE_waxy(p,f,ph){const melt=ph>=3?6:ph>=2?3:0,sw=[0,1,0,-1][f];
+  // the crayon, getting shorter as it melts
+  const top=6+melt;
+  p.poly([[19+sw,top+8],[24+sw,top],[29+sw,top+8]],4);// the tip
+  p.rect(18,top+8,12,36-top-8+6,2);
+  // paper wrapper
+  p.rect(18,24,12,14,8);
+  // a puddle of wax at the bottom
+  p.ell(24,44,11+melt,3,4);
+  p.outline(1);
+  p.line(18,26,29,26,4);p.line(18,36,29,36,4);
+  // the label wiggle
+  for(let x=20;x<28;x+=2)p.px(x,31+((x>>1)%2),1);
+  // drips running down
+  for(const[x,l]of[[19,3+melt],[27,2+melt],[23,1+melt]]){for(let y=0;y<l;y++)p.px(x,top+9+y,4);}
+  // a hand holding a doodle
+  p.line(31,30,37,26+sw,1);p.rect(36,20+sw,8,6,2);p.line(38,22+sw,42,24+sw,4);p.px(39,23+sw,1);
+  ncE_face(p,24,17+melt/2|0,ph>=3?1:(f===2?2:0),6);}
+
+// PUDDLE: a raindrop that fell and is lonely on the ground
+function ncE_puddle(p,f,ph){const wob=[0,1,0,-1][f];
+  // the puddle body: wide and flat, with a little drop-shaped bump
+  p.ell(24,38,19+wob,7,8);
+  p.ell(24,30,9,9,8);p.poly([[17,27],[24,12+(f===2?1:0)],[31,27]],8);
+  p.outline(1);
+  // ripples
+  p.ell(24,38,15+wob,4,4);p.ell(24,38,13+wob,3,8);
+  // shine
+  p.line(19,24,20,20,2);p.px(18,27,2);p.px(36,37,2);
+  ncE_face(p,24,30,ph>=3?1:ph>=2?0:(f===2?2:0),6);
+  // a raindrop falling beside it, or a tear
+  if(ph>=3){p.px(19,33,2);p.px(19,34,2);}
+  const dy=(f*6)%24;p.px(41,dy,4);p.px(41,dy+1,4);p.px(40,dy+1,4);}
+
+// STAPLES: a stapler that clamps onto everything because it's afraid of letting go
+function ncE_staples(p,f,ph){const op=[3,7,3,1][f];
+  // base plate
+  p.rect(5,37,38,6,2);p.rect(3,43,42,3,8);
+  // the sheet of paper it won't let go of, sticking out the front
+  p.rect(1,34,12,3,2);
+  // the top arm: a thick rounded bar, hinged at the back, tilted up by op
+  p.poly([[5,30-op],[40,24],[43,28],[43,33],[8,36-op]],2);
+  p.ell(40,31,5,5,2);
+  p.outline(1);
+  // its mouth: the gap between the arm and the base
+  for(let x=7;x<38;x++){const top=Math.round(36-op+(x-8)*(op-3)/30)+1;for(let y=top;y<37;y++)if(p.get(x,y)===0)p.px(x,y,1);}
+  p.rect(3,35,10,1,2);
+  // staple teeth along the jaw
+  if(op>2)for(let x=10;x<24;x+=4)p.px(x,37-1,2);
+  // hinge bolt and a stripe on the arm
+  p.ell(40,31,2,2,1);p.line(25,30-op+1,37,27,1);
+  // one big eye on the arm, worried brow
+  const ex=19,ey=29-op;p.ell(ex,ey,3,3,1);p.ell(ex,ey,2,2,2);
+  if(f===3&&ph<3)p.line(ex-2,ey,ex+2,ey,1);else{p.rect(ex,ey-1,2,2,1);}
+  p.line(ex-4,ey-4,ex+2,ey-6,1);
+  // shaking with worry
+  if(ph>=2){p.px(1,28,8);p.px(2,26,8);p.px(46,22,8);}
+  // spare staples strip on the base
+  for(let x=20;x<36;x+=2)p.px(x,40,1);}
+
+// BOOMBOX: an old radio stuck between stations
+function ncE_boombox(p,f,ph){const thump=f%2;
+  // handle
+  p.rect(12,6,24,3,8);p.rect(11,8,3,5,8);p.rect(34,8,3,5,8);
+  // antenna
+  p.line(34,6,42,0,4);
+  // body
+  p.rect(4,12,40,28,2);
+  p.rect(7,40,6,3,8);p.rect(35,40,6,3,8);
+  p.outline(1);
+  // speakers, pulsing
+  for(const x of[13,35]){p.ell(x,28,7+thump,7+thump,8);p.ell(x,28,4,4,4);p.ell(x,28,1,1,1);}
+  // tuning window with the needle stuck between stations
+  p.rect(18,15,12,5,8);const nx=19+((f*3+ph)%10);p.line(nx,15,nx,19,1);
+  for(let x=19;x<30;x+=2)p.px(x,19,4);
+  // knobs
+  p.ell(20,26,2,2,4);p.ell(28,26,2,2,4);
+  // face across the middle
+  ncE_face(p,24,32,ph>=3?1:(thump?2:0),6);
+  // static
+  if(ph>=2||f===3){for(const[x,y]of[[2,8],[45,10],[1,20],[46,22],[3,44]])if((x+y+f)%3)p.px(x,y,8);}}
+
+// MIDNIGHT: a nightlight that is afraid of the dark
+function ncE_midnight(p,f,ph){const glow=ph>=3?(f%2?0:1):1,sh=[0,1,0,-1][f];
+  // the glow around it (dimmer when it's scared)
+  if(glow){p.ell(24,22,20,20,5);}
+  // plug prongs at the bottom
+  p.rect(19,42,2,5,8);p.rect(27,42,2,5,8);
+  // plug base
+  p.rect(15,36,18,7,8);
+  // the bulb (a little moon shape lamp)
+  p.ell(24+sh,22,11,13,2);
+  p.outline(1);
+  // moon crescent detail
+  p.ell(28+sh,18,5,6,8);
+  // shine
+  p.line(17+sh,14,19+sh,11,8);
+  // worried eyes looking around, trembling
+  const look=[-1,0,1,0][f];
+  p.rect(19+sh+look,22,2,3,1);p.rect(27+sh+look,22,2,3,1);
+  p.line(18+sh,20,21+sh,19,1);p.line(30+sh,20,27+sh,19,1);
+  if(ph>=3){p.ell(24+sh,29,2,2,1);}else{p.line(22+sh,29,26+sh,29,1);p.px(21+sh,30,1);p.px(27+sh,30,1);}
+  // switch on the base
+  p.rect(22,38,4,2,4);
+  // little hands holding on to the base
+  p.line(13,30,15,36,1);p.line(35,30,33,36,1);}
+
+// ---------- what each monster throws ----------
+Object.assign(LOOK,{
+ ncE_spark:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.t*6);g.fillStyle='#fff';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.fillRect(-1,-b.r,2,b.r*2);}g.restore();},
+ ncE_star:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.t*3);g.fillStyle='#fff';g.beginPath();for(let i=0;i<10;i++){const r=i%2?b.r*.45:b.r,a=i*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();g.restore();},
+ ncE_sand:b=>{g.fillStyle='#bdbdbd';g.fillRect(b.x-b.r/2,b.y-b.r/2,b.r,b.r);},
+ ncE_wave:b=>{g.save();g.translate(b.x,b.y);g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(0,0,b.r,Math.PI*1.05,Math.PI*1.95);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(b.r*.8,-b.r*.35,b.r*.3,0,7);g.fill();g.restore();},
+ ncE_sandwich:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.t*4);g.fillStyle='#fff';g.beginPath();g.moveTo(-b.r,b.r*.7);g.lineTo(b.r,b.r*.7);g.lineTo(0,-b.r);g.closePath();g.fill();g.fillStyle='#8c8c8c';g.fillRect(-b.r*.7,b.r*.1,b.r*1.4,b.r*.25);g.restore();},
+ ncE_juice:b=>{g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,b.r*.7,0,7);g.fill();g.fillStyle='#8c8c8c';g.beginPath();g.arc(b.x-b.r*.2,b.y-b.r*.2,b.r*.25,0,7);g.fill();},
+ ncE_note:b=>{g.fillStyle='#fff';g.beginPath();g.ellipse(b.x-b.r*.3,b.y+b.r*.4,b.r*.5,b.r*.38,-.4,0,7);g.fill();g.fillRect(b.x+b.r*.1,b.y-b.r,2,b.r*1.4);g.fillRect(b.x+b.r*.1,b.y-b.r,b.r*.6,2);},
+ ncE_cable:b=>{g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();for(let i=-3;i<=3;i++){const x=b.x+i*b.r*.4,y=b.y+Math.sin(b.t*8+i)*b.r*.5;i===-3?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();},
+ ncE_thorn:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.t*7);g.strokeStyle='#bdbdbd';g.lineWidth=2;g.beginPath();for(let i=0;i<3;i++){const a=i*Math.PI/3;g.moveTo(Math.cos(a)*b.r,Math.sin(a)*b.r);g.lineTo(-Math.cos(a)*b.r,-Math.sin(a)*b.r);}g.stroke();g.restore();},
+ ncE_dust:b=>{g.fillStyle='rgba(200,200,200,.8)';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.arc(b.x+b.r*.7,b.y+b.r*.2,b.r*.7,0,7);g.arc(b.x-b.r*.7,b.y+b.r*.3,b.r*.6,0,7);g.fill();},
+ ncE_ringwave:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.ang||rot(b));g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(-b.r,0,b.r*1.3,-.9,.9);g.stroke();g.restore();},
+ ncE_hand:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.t*5);g.fillStyle='#fff';g.fillRect(-1.5,-b.r,3,b.r*1.3);g.beginPath();g.moveTo(-4,-b.r);g.lineTo(0,-b.r-5);g.lineTo(4,-b.r);g.fill();g.restore();},
+ ncE_ball:b=>{g.fillStyle='#bdbdbd';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(b.x-b.r,b.y);g.lineTo(b.x+b.r,b.y);g.moveTo(b.x,b.y-b.r);g.lineTo(b.x,b.y+b.r);g.stroke();},
+ ncE_scribble:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.ang||rot(b));g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(-b.r,0);for(let i=1;i<=6;i++)g.lineTo(-b.r+i*b.r/3,(i%2?-1:1)*b.r*.45);g.stroke();g.restore();},
+ ncE_drip:b=>{g.fillStyle='#bdbdbd';g.beginPath();g.moveTo(b.x,b.y-b.r*1.5);g.quadraticCurveTo(b.x+b.r,b.y,b.x,b.y+b.r);g.quadraticCurveTo(b.x-b.r,b.y,b.x,b.y-b.r*1.5);g.fill();},
+ ncE_rain:b=>{g.fillStyle='#fff';g.fillRect(b.x-1,b.y-b.r,2,b.r*2);},
+ ncE_ripple:b=>{g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*.55,0,0,7);g.stroke();},
+ ncE_staple:b=>{g.save();g.translate(b.x,b.y);g.rotate(b.ang||rot(b));g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-b.r,b.r*.5);g.lineTo(-b.r,-b.r*.3);g.lineTo(b.r,-b.r*.3);g.lineTo(b.r,b.r*.5);g.stroke();g.restore();},
+ ncE_static:b=>{g.fillStyle='#fff';for(let i=0;i<5;i++){const a=(b.t*30+i*1.7)%6.28;g.fillRect(b.x+Math.cos(a*3)*b.r*.8-1,b.y+Math.sin(a*2)*b.r*.8-1,2.5,2.5);}},
+ ncE_beam:b=>{g.fillStyle=(Math.floor(b.t*14)%3)?'#fff':'#8c8c8c';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();},
+});
+// MIDNIGHT's special: the light flickers and the dark closes in around your soul while beams sweep
+ATTACKS.ncE_flicker={w:250,h:180,dur:8,dark:true,tick(A,dt,t,lvl){
+  every(A,'a',.55/lvl,dt,()=>{const L=Math.random()<.5,y=R(box.y+14,box.y+box.h-14);mb('ncE_beam',L?box.x-10:box.x+box.w+10,y,6,(L?1:-1)*120*KIT.sp*lvl,0);});
+  every(A,'b',1.3/lvl,dt,()=>{const[px,py]=fromRing(170,140),an=Math.atan2(soul.y-py,soul.x-px);for(let k=-1;k<=1;k++){const a=an+k*.25;mb('ncE_beam',px,py,5,Math.cos(a)*100*lvl,Math.sin(a)*100*lvl);}});}};
+// SNOOZE's special: the alarm rings in rings, and the clock hands fly
+ATTACKS.ncE_alarm={w:250,h:190,dur:8,tick(A,dt,t,lvl){
+  every(A,'a',1.1/lvl,dt,()=>{const cx=box.x+box.w/2,cy=box.y+18,n=9,off=R(0,.6);for(let i=0;i<n;i++){const a=off+.25+i/(n-1)*(Math.PI-.5);mb('ncE_ringwave',cx,cy,6,Math.cos(a)*95*KIT.sp*lvl,Math.sin(a)*95*KIT.sp*lvl,{ang:a});}});
+  every(A,'b',.9/lvl,dt,()=>{const[px,py]=fromRing(170,140),an=Math.atan2(soul.y-py,soul.x-px);mb('ncE_hand',px,py,8,Math.cos(an)*120*lvl,Math.sin(an)*120*lvl);});}};
+// DRIBBLE's special: a shot clock ticks down while balls bounce harder and harder
+ATTACKS.ncE_shotclock={w:260,h:170,dur:8,heavy:true,tick(A,dt,t,lvl){
+  every(A,'a',.8/lvl,dt,()=>{const L=Math.random()<.5;mb('ncE_ball',L?box.x-10:box.x+box.w+10,box.y+box.h-R(20,60),9,(L?1:-1)*R(85,120)*lvl,-R(120,210),{grav:1,life:6});});}};
+Object.assign(ATTACKS,{
+ ncE_sparks:PAT.rise('ncE_spark',{r:5,iv:.2,sway:25}),
+ ncE_pop:PAT.ring('ncE_star',{n:10,r:7}),
+ ncE_sandfall:PAT.rain('ncE_sand',{iv:.1,r:4,sp:100,sway:10}),
+ ncE_tide:PAT.sweep('ncE_wave',{r:9,rows:6,wave:10}),
+ ncE_lunch:PAT.aim('ncE_sandwich',{r:8,iv:.5,spread:2,sp:125}),
+ ncE_squirt:PAT.rain('ncE_juice',{iv:.12,r:5,sp:120}),
+ ncE_cables:PAT.sweep('ncE_cable',{r:9,rows:6,wave:14}),
+ ncE_notes:PAT.spiral('ncE_note',{arms:3,r:6,sp:85}),
+ ncE_thorns:PAT.bounce('ncE_thorn',{r:8,max:5,sp:125}),
+ ncE_dust:PAT.rain('ncE_dust',{iv:.2,r:7,sp:80,sway:35}),
+ ncE_bounce:PAT.bounce('ncE_ball',{r:9,max:4,sp:130}),
+ ncE_scribbles:PAT.aim('ncE_scribble',{r:9,iv:.45,sp:135}),
+ ncE_drips:PAT.rain('ncE_drip',{iv:.16,r:5,sp:105}),
+ ncE_rain:PAT.rain('ncE_rain',{iv:.08,r:6,sp:150}),
+ ncE_ripples:PAT.ring('ncE_ripple',{n:10,r:7}),
+ ncE_staplerow:PAT.sweep('ncE_staple',{r:7,rows:7,sp:125}),
+ ncE_clamp:PAT.aim('ncE_staple',{r:7,iv:.45,spread:3,sp:130}),
+ ncE_static:PAT.home('ncE_static',{r:7,iv:.6,sp:85,turn:1.5}),
+ ncE_waves:PAT.ring('ncE_ringwave',{n:12,r:6}),
+});
+
+// ---------- the twelve ----------
+const NCE=[
+['fizzle',{name:'FIZZLE',meter:'COURAGE',gold:40,maxHp:()=>290,speed:()=>.62,art:ncE_fizzle,atks:['ncE_sparks','ncE_pop','fireworks'],
+  intro:['* A firework rocket hops into the room. Its fuse is lit.','* It sees you, panics, and blows out its own fuse.'],
+  check:'ATK 3 DEF 1. Has been "about to go off" for three years.',
+  flav:['* FIZZLE\'s fuse sparks. FIZZLE screams. It goes out.','* FIZZLE is counting down from ten. It keeps restarting at nine.','* Smells like matches and nerves.','* FIZZLE peeks at the sky. It looks very far up.'],
+  say:['> DON\'T LOOK AT ME! I MIGHT GO OFF!','> WHAT IF I\'M A DUD?','> WHAT IF I\'M NOT A DUD???','> ...IS IT LOUD UP THERE?'],
+  acts:[['Calm it down',['* You tell FIZZLE to breathe in... and out.','> IN... OUT... I DON\'T HAVE LUNGS, BUT THANKS.']],
+        ['Light it gently',['* You hold a tiny match near its fuse, very slowly.','* FIZZLE nods. It\'s ready.']],
+        ['Cheer',['* You cheer for FIZZLE like it already went off.','> YOU THINK I\'D BE PRETTY?!']]],
+  mercy:['* FIZZLE takes a deep breath and goes off.','* It\'s the prettiest firework you\'ve ever seen. It floats back down, grinning.']}],
+['crumble',{name:'CRUMBLE',meter:'HOPE',gold:45,maxHp:()=>310,speed:()=>.66,art:ncE_crumble,atks:['ncE_sandfall','ncE_tide','pillars'],
+  intro:['* A sandcastle stands in your way. A little flag waves on top.','* Far away, you can hear the tide coming in.'],
+  check:'ATK 3 DEF 2. Built in one afternoon. Wants to last forever.',
+  flav:['* A grain of sand falls off CRUMBLE. It pretends it didn\'t.','* The tide is coming in. CRUMBLE stands up straighter.','* CRUMBLE\'s flag flaps proudly.','* Smells like sunscreen and salt.'],
+  say:['> I\'M A FORTRESS! A MIGHTY FORTRESS!','> IS THE WATER GETTING CLOSER?','> ONE MORE TOWER AND I\'M A CASTLE.','> DON\'T SNEEZE.'],
+  acts:[['Add a tower',['* You pat a new tower onto CRUMBLE with your hands.','> I\'M TALLER! I\'M SO TALL!']],
+        ['Build a wall',['* You dig a moat and build a wall to hold the tide back.','> MY HERO. MY ARCHITECT.']],
+        ['Compliment its flag',['* You tell CRUMBLE its flag is the best one on the beach.','> IT\'S A STICK WITH A LEAF. BUT THANK YOU.']]],
+  mercy:['* The tide comes in... and stops right at your wall.','* CRUMBLE is still standing. It waves its flag at you.']}],
+['nibbles',{name:'NIBBLES',meter:'FULL',gold:50,maxHp:()=>320,speed:()=>.7,art:ncE_nibbles,atks:['ncE_lunch','ncE_squirt','eggs'],
+  intro:['* A lunchbox waddles up and opens its lid at you.','* Its stomach growls. Lunchboxes don\'t have stomachs.'],
+  check:'ATK 4 DEF 2. Has eaten 3 forks, a homework sheet and a sock.',
+  flav:['* NIBBLES chomps the air, just in case.','* NIBBLES is eyeing your pockets.','* Smells like peanut butter.','* NIBBLES\' lid rattles. It\'s hungry again.'],
+  say:['> FOOD? IS THAT FOOD?','> I\'LL EAT ANYTHING. ANYTHING.','> CHOMP. SORRY. HABIT.','> WHAT\'S THAT IN YOUR HAND? CAN I EAT IT?'],
+  acts:[['Share a snack',['* You give NIBBLES half your snack.','> HALF!! A WHOLE HALF!!']],
+        ['Close its lid',['* You gently close NIBBLES\' lid.','> MMPH. ...OKAY, THAT\'S FAIR.']],
+        ['Say "no more"',['* You tell NIBBLES "no more" in your firmest voice.','> ...BUT... OKAY. I\'M FULL ANYWAY.']]],
+  mercy:['* NIBBLES burps politely.','* It closes its lid with a happy click and takes a nap.']}],
+['tanglewood',{name:'TANGLEWOOD',meter:'CALM',gold:55,maxHp:()=>340,speed:()=>.74,art:ncE_tanglewood,atks:['ncE_cables','ncE_notes','strings'],
+  intro:['* A pair of headphones hops toward you, trailing a huge knot of cable.','* It trips over itself.'],
+  check:'ATK 4 DEF 2. Was in a pocket for one minute. That\'s all it took.',
+  flav:['* TANGLEWOOD tries to untangle itself. It ties another knot.','* A tiny song leaks out of TANGLEWOOD.','* TANGLEWOOD\'s plug drags along the floor.','* Smells like a backpack.'],
+  say:['> I DON\'T KNOW HOW THIS HAPPENED.','> THERE IS A KNOT INSIDE MY KNOT.','> I JUST WANT TO PLAY A SONG.','> DON\'T PULL THAT ONE!'],
+  acts:[['Untangle it',['* You spend a long time picking at the knot. It comes loose.','> I\'M FREE! I\'M SO LONG!']],
+        ['Plug it in',['* You plug TANGLEWOOD into something.','* Music starts playing. TANGLEWOOD sighs happily.']],
+        ['Listen to a song',['* You put TANGLEWOOD on and listen.','> IT\'S MY FAVORITE ONE.']]],
+  mercy:['* TANGLEWOOD plays you one last song.','* It coils itself up neatly, for the first time ever.']}],
+['grumbleweed',{name:'GRUMBLEWEED',meter:'REST',gold:55,maxHp:()=>340,speed:()=>.78,art:ncE_grumbleweed,atks:['ncE_thorns','ncE_dust','gale'],
+  intro:['* A tumbleweed rolls into the room. It does not stop.','> UGH. HERE WE GO AGAIN.'],
+  check:'ATK 4 DEF 2. Hasn\'t stopped rolling since it was a bush.',
+  flav:['* GRUMBLEWEED rolls past. And back. And past.','* GRUMBLEWEED grumbles at the wind.','* Smells like dust and complaints.','* GRUMBLEWEED is dizzy. It won\'t admit it.'],
+  say:['> I DIDN\'T ASK TO BE ROUND.','> STOP. BLOWING. ME.','> I HAD A NICE SPOT ONCE. THEN WIND.','> WHAT ARE YOU LOOKING AT.'],
+  acts:[['Let it rest',['* You put your foot down in front of GRUMBLEWEED. It stops.','> ...OH. OH, THAT\'S NICE.']],
+        ['Give it a hat',['* You put a little hat on GRUMBLEWEED.','> ...FINE. IT\'S A GOOD HAT.']],
+        ['Roll with it',['* You roll across the floor next to GRUMBLEWEED.','> HAH! NOW YOU KNOW HOW IT FEELS!']]],
+  mercy:['* The wind finally stops.','* GRUMBLEWEED sits still in its hat. It isn\'t grumbling. Much.']}],
+['snooze',{name:'SNOOZE',meter:'SLEEPY',gold:60,maxHp:()=>360,speed:()=>.8,art:ncE_snooze,atks:['ncE_alarm','ncE_waves','metronome'],
+  intro:['* An alarm clock stumbles in, yawning.','* It\'s 6 AM somewhere. SNOOZE looks like it knows.'],
+  check:'ATK 5 DEF 1. Wakes everyone up. Nobody ever lets it sleep in.',
+  flav:['* SNOOZE yawns so big its bells rattle.','* SNOOZE\'s hands point at "five more minutes".','* SNOOZE nods off. It wakes itself up with a RING.','* Smells like pillows.'],
+  say:['> FIVE MORE MINUTES...','> I HAVE TO RING. IT\'S MY JOB. I HATE IT.','> NOBODY EVER SAYS GOOD MORNING BACK.','> ZZZ... I MEAN, RING!'],
+  acts:[['Press snooze',['* You press the button on SNOOZE\'s head.','> OH. OH, THAT\'S THE GOOD BUTTON.']],
+        ['Sing a lullaby',['* You sing a lullaby, very softly.','* SNOOZE\'s ticking slows down.']],
+        ['Hide it under a pillow',['* You tuck SNOOZE under a pillow.','> SO... DARK... SO... COZY...']]],
+  mercy:['* SNOOZE falls asleep mid-ring.','* For once, it gets to sleep in. It snores in tiny ticks.']}],
+['dribble',{name:'DRIBBLE',meter:'CONFIDENCE',gold:65,maxHp:()=>380,speed:()=>.82,art:ncE_dribble,atks:['ncE_shotclock','ncE_bounce','hoops'],
+  intro:['* A basketball bounces in, then misses the doorway.','* It tries again. It makes it. It looks very proud.'],
+  check:'ATK 5 DEF 2. Has missed 400 shots in a row. Still trying.',
+  flav:['* DRIBBLE practices bouncing. It bounces off its own foot.','* DRIBBLE looks at a hoop that isn\'t there.','* Smells like a gym.','* DRIBBLE is pumped up. Mostly with air.'],
+  say:['> I\'M GONNA MAKE IT THIS TIME!','> ...I DIDN\'T MAKE IT.','> MAYBE I\'M JUST NOT A BASKET-BALL.','> PASS ME! PASS ME!'],
+  acts:[['Pass to it',['* You pass DRIBBLE to itself. Somehow.','> I GOT IT! I GOT THE BALL! I AM THE BALL!']],
+        ['Cheer',['* You cheer "DRIBBLE! DRIBBLE!"','> THEY\'RE CHANTING MY NAME!']],
+        ['Practice together',['* You hold your arms up like a hoop. DRIBBLE shoots.','* It goes in. Nothing but net. Well, nothing but arms.']]],
+  mercy:['* DRIBBLE takes one more shot.','* SWISH! It bounces around the room, cheering for itself.']}],
+['waxy',{name:'WAXY',meter:'ART',gold:65,maxHp:()=>380,speed:()=>.84,art:ncE_waxy,atks:['ncE_scribbles','ncE_drips','ncC_paint'],
+  intro:['* A crayon shuffles in. It\'s a little melty.','* It\'s holding a drawing it never finished.'],
+  check:'ATK 5 DEF 1. Was left in a hot car. Has one masterpiece left in it.',
+  flav:['* WAXY drips a little. It wipes it off with its wrapper.','* WAXY is sketching you. It\'s not bad.','* Smells like crayons, warm.','* WAXY is getting shorter. It\'s trying not to think about it.'],
+  say:['> HOLD STILL, I\'M DRAWING YOU.','> I\'M MELTING. NO BIG DEAL. HAHA.','> ONE MORE DRAWING. JUST ONE.','> WHAT COLOR AM I? I FORGOT.'],
+  acts:[['Give it paper',['* You hand WAXY a clean sheet of paper.','> BLANK! THE BEST KIND!']],
+        ['Frame its drawing',['* You put WAXY\'s drawing in a frame and hang it up.','> IT\'S... IN A FRAME. IT\'S ART NOW.']],
+        ['Keep it cool',['* You fan WAXY and move it into the shade.','> AHH. I\'VE STOPPED DRIPPING.']]],
+  mercy:['* WAXY finishes its masterpiece. It\'s a drawing of you.','* It\'s a little lumpy. It\'s perfect.']}],
+['puddle',{name:'PUDDLE',meter:'COMPANY',gold:70,maxHp:()=>390,speed:()=>.86,art:ncE_puddle,atks:['ncE_rain','ncE_ripples','bubbles'],
+  intro:['* There\'s a puddle on the floor. It\'s looking at you.','* It used to be a raindrop. Now it\'s just... down here.'],
+  check:'ATK 5 DEF 2. Fell from a cloud. Misses the other drops.',
+  flav:['* PUDDLE ripples sadly.','* PUDDLE reflects the ceiling. It\'s all it can see.','* Smells like rain.','* A drop falls nearby. PUDDLE waves at it.'],
+  say:['> EVERYONE STEPS AROUND ME.','> I USED TO BE IN THE SKY.','> WILL YOU JUMP IN ME? PLEASE?','> THE SUN WILL TAKE ME HOME. SOMEDAY.'],
+  acts:[['Jump in it',['* You jump right into PUDDLE. SPLASH!','> HAHAHA!! AGAIN!! AGAIN!!']],
+        ['Keep it company',['* You sit down next to PUDDLE.','> ...YOU\'RE STAYING? REALLY?']],
+        ['Wait for the sun',['* You wait together. The sun comes out a little.','> I CAN FEEL IT. I\'M GOING UP SOON.']]],
+  mercy:['* The sun comes out. PUDDLE starts to rise as mist.','> BYE! I\'LL RAIN ON YOU LATER! IN A NICE WAY!']}],
+['staples',{name:'STAPLES',meter:'TRUST',gold:70,maxHp:()=>400,speed:()=>.86,art:ncE_staples,atks:['ncE_staplerow','ncE_clamp','snip'],
+  intro:['* A stapler clacks toward you.','* It\'s holding a piece of paper very, very tightly.'],
+  check:'ATK 6 DEF 3. If it lets go of something, it\'s afraid it\'ll be gone forever.',
+  flav:['* STAPLES clamps down on its paper. CLACK.','* STAPLES is holding on to a pencil, too. Just in case.','* Smells like an office.','* STAPLES\' spring creaks nervously.'],
+  say:['> MINE! THIS ONE\'S MINE!','> IF I LET GO, IT\'LL FLY AWAY.','> I HOLD THINGS TOGETHER. THAT\'S MY JOB.','> DON\'T TAKE MY PAPER.'],
+  acts:[['Let it hold your paper',['* You hand STAPLES a sheet of paper.','> FOR ME? I\'LL KEEP IT FOREVER.']],
+        ['Open its jaws gently',['* You open STAPLES\' jaws, very gently. The paper stays right there.','> ...IT DIDN\'T FLY AWAY.']],
+        ['Tell it it\'s okay',['* You tell STAPLES that things can stay even when it lets go.','> ...REALLY?']]],
+  mercy:['* STAPLES lets go of its paper. The paper stays.','* STAPLES smiles. It holds your hand instead. Gently.']}],
+['boombox',{name:'BOOMBOX',meter:'GROOVE',gold:75,maxHp:()=>410,speed:()=>.88,art:ncE_boombox,atks:['ncE_static','ncE_waves','cymbals'],
+  intro:['* A boombox thumps into the room.','> WELCOME TO THE- KSSHH -WEATHER IS- KSSHH -DANCE PARTY!'],
+  check:'ATK 6 DEF 3. Stuck between two stations since 1987.',
+  flav:['* BOOMBOX plays half a song and half the news.','* BOOMBOX\'s speakers thump.','* Smells like batteries.','* BOOMBOX\'s antenna twitches, looking for a signal.'],
+  say:['> AND NOW, THE- KSSHH -TRAFFIC REPORT!','> TODAY\'S FORECAST: 100% GROOVE.','> CAN YOU HEAR ME? CAN- KSSHH','> PLAY A SONG! PLAY A SONG!'],
+  acts:[['Tune it',['* You turn BOOMBOX\'s dial slowly. The static clears.','> OH WOW. I CAN HEAR MYSELF THINK.']],
+        ['Dance',['* You dance. Badly. On purpose.','> NOW THAT\'S WHAT I CALL MUSIC!']],
+        ['Change the channel',['* You change the channel to something nice.','> OOH, THIS IS MY JAM.']]],
+  mercy:['* BOOMBOX finds the perfect station.','* It plays a song so good you both dance until it\'s over.']}],
+['midnight',{name:'MIDNIGHT',meter:'BRAVERY',gold:80,maxHp:()=>430,speed:()=>.9,art:ncE_midnight,atks:['ncE_flicker','ncE_static','ncE_waves'],
+  intro:['* A little nightlight is plugged into the wall. It\'s shaking.','* It\'s a light. And it\'s afraid of the dark.'],
+  check:'ATK 6 DEF 3. Keeps the monsters away. Is a monster. Is scared of monsters.',
+  flav:['* MIDNIGHT flickers. It screams at the dark it made.','* MIDNIGHT glows a little brighter when you get close.','* Smells like a warm room at night.','* Somewhere, a clock strikes twelve. MIDNIGHT gulps.'],
+  say:['> IS SOMETHING THERE?! OH, IT\'S YOU.','> I CAN\'T BE SCARED. I\'M THE LIGHT.','> PLEASE DON\'T TURN ME OFF.','> WHAT IF THE DARK IS LONELY TOO?'],
+  acts:[['Hold its hand',['* You hold MIDNIGHT\'s little hand.','> ...YOUR HAND IS WARM. LIKE ME.']],
+        ['Tell a story',['* You tell MIDNIGHT a story about a brave little light.','> ...DOES IT HAVE A HAPPY ENDING?']],
+        ['Stay till morning',['* You sit with MIDNIGHT until the window turns pink.','> THE SUN! THE SUN IS A NIGHTLIGHT TOO!']]],
+  mercy:['* The sun comes up. MIDNIGHT isn\'t scared anymore.','* It glows, just a little, to say thank you.']}],
+];
+const NCE_IDS=[];
+for(const[id,o]of NCE){const art=o.art;o.art=undefined;o.voice=o.voice||'#ffffff';monster(id,o);
+  const b=BOSSES[id];b.art=pixelBoss(art,BW(),ncE_O);b.music=b.music2='nc_monster';NCE_IDS.push(id);
+  FX[id]={col:b.voice,rim:'255,255,255',back(x,y,T){spot(x,y+20,'255,255,255');},front(){}};}
+
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
