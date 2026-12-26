@@ -38,12 +38,56 @@
     #pad{display:none}
     canvas{width:min(100%,calc((100vh - 32px)*4/3))}
   }
+</style>
+<style>
+  /* ===== touch layout v2: a cross D-pad, controls where thumbs rest, the biggest game each screen allows ===== */
+  html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #pad .dpad{grid-template-columns:repeat(3,var(--c,58px));grid-template-rows:repeat(3,var(--c,58px));gap:0;position:relative}
+  #pad .dpad::before{content:'';position:absolute;left:calc(var(--c,58px) - 4px);top:-4px;width:calc(var(--c,58px) + 8px);bottom:-4px;border:4px solid #fff;border-width:0 4px;pointer-events:none;opacity:0}
+  #pad .dpad button{width:100%;height:100%;box-shadow:none;font-size:calc(var(--c,58px) * .34)}
+  #pad .dpad .hub{background:#000;border:4px solid #fff;border-width:0;box-shadow:inset 0 0 0 4px #fff;position:relative}
+  #pad .dpad .hub::after{content:'';position:absolute;inset:38%;background:#fff}
+  #pad .ab{display:grid;grid-template-columns:var(--b,70px) var(--b,70px);grid-template-rows:calc(var(--b,70px) * .55) var(--b,70px) var(--b,70px);gap:6px 10px;grid-template-areas:"m z" "x z" "x .";align-items:center}
+  #pad .ab .bz{grid-area:z;width:var(--b,70px);height:var(--b,70px);align-self:end;font-size:calc(var(--b,70px) * .36)}
+  #pad .ab .bx{grid-area:x;width:calc(var(--b,70px) * .86);height:calc(var(--b,70px) * .86);font-size:calc(var(--b,70px) * .3)}
+  #pad .ab .small{grid-area:m;width:calc(var(--b,70px) * .6);height:calc(var(--b,70px) * .5);font-size:14px;justify-self:start}
+  /* phones held upright: game at the top, controls docked low in the thumb zone */
+  @media (orientation:portrait){
+    body{justify-content:space-between;padding:max(10px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:0}
+    canvas{width:min(100%,calc((100vh - 260px)*4/3))}
+    #pad{width:100%;max-width:560px;align-items:flex-end;margin-bottom:6px}
+    #pad{--c:min(62px,calc((100vw - 40px) * .17));--b:min(76px,calc((100vw - 40px) * .2))}
+  }
+  /* phones held sideways: D-pad left, buttons right, the game as tall as the screen */
+  @media (orientation:landscape) and (max-height:520px){
+    body{flex-direction:row;justify-content:space-between;gap:8px;padding:max(4px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+    body{--c:min(50px,calc((100vh - 40px) / 3.4));--b:min(62px,calc((100vh - 40px) / 3.6))}#pad{display:contents}
+    canvas{order:2;width:min(calc((100vh - 8px)*4/3),calc(100vw - 3 * var(--c) - 2 * var(--b) - 64px))}
+    #pad .dpad{order:1;align-self:center}
+    #pad .ab{order:3;align-self:center}
+  }
+  /* tablets (touch, big screen): hold with both hands, controls out at the edges, bigger buttons */
+  @media (min-width:700px) and (min-height:600px) and (pointer:coarse){
+    body{justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+    body{--c:78px;--b:92px}#pad{--c:78px;--b:92px;width:100%;max-width:none;padding:0 8px;box-sizing:border-box}
+    canvas{width:min(100%,calc((100vh - 360px)*4/3))}
+  }
+  @media (min-width:900px) and (orientation:landscape) and (pointer:coarse){
+    body{flex-direction:row;justify-content:space-between}
+    #pad{display:contents}
+    canvas{order:2;width:min(calc((100vh - 40px)*4/3),calc(100vw - 3 * var(--c) - 2 * var(--b) - 90px))}
+    #pad .dpad{order:1;align-self:flex-end;margin-bottom:8vh}
+    #pad .ab{order:3;align-self:flex-end;margin-bottom:8vh}
+    body{--c:60px;--b:74px}#pad{--c:60px;--b:74px}
+  }
+  @media (hover:hover) and (pointer:fine){#pad{display:none}canvas{width:min(100%,calc((100vh - 32px)*4/3))}}
 </style></head><body>
 <canvas id="c" width="640" height="480" tabindex="0" aria-label="PALEHEART, a boss game"></canvas>
 <div id="pad">
   <div class="dpad"><span></span><button data-k="arrowup" aria-label="Up">▲</button><span></span>
-    <button data-k="arrowleft" aria-label="Left">◀</button><button data-k="arrowdown" aria-label="Down">▼</button><button data-k="arrowright" aria-label="Right">▶</button></div>
-  <div class="ab"><button class="small" data-k="m" aria-label="Sound on or off">♪</button><button data-k="x">X</button><button data-k="z">Z</button></div>
+    <button data-k="arrowleft" aria-label="Left">◀</button><span class="hub"></span><button data-k="arrowright" aria-label="Right">▶</button>
+    <span></span><button data-k="arrowdown" aria-label="Down">▼</button><span></span></div>
+  <div class="ab"><button class="small" data-k="m" aria-label="Sound on or off">♪</button><button class="bz" data-k="z" aria-label="Z: confirm">Z</button><button class="bx" data-k="x" aria-label="X: back">X</button></div>
 </div>
 <script>
 const cv=document.getElementById('c');let g=cv.getContext('2d');
@@ -9147,16 +9191,21 @@ for(const[id,o]of NCE){const art=o.art;o.art=undefined;o.voice=o.voice||'#ffffff
   const btn={};pad.querySelectorAll('button[data-k]').forEach(b=>{const c=b.cloneNode(true);b.replaceWith(c);btn[c.dataset.k]=c;});
   const DIRS=['arrowup','arrowdown','arrowleft','arrowright'];let pid=null;
   function set(dirs){for(const k of DIRS){const on=dirs.includes(k);if(on&&!K[k]){P[k]=1;if(typeof secretKey==='function')secretKey(k);}K[k]=on?1:0;if(btn[k])btn[k].classList.toggle('on',on);}}
-  function aim(e){const r=pad.getBoundingClientRect(),cw=r.width/3,ch=r.height/2,dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=[];
-    if(dx<-cw*.5)d.push('arrowleft');else if(dx>cw*.5)d.push('arrowright');
-    if(dy<-ch*.2)d.push('arrowup');else if(dy>ch*.2&&(Math.abs(dx)<=cw*.5||dy>ch*.85))d.push('arrowdown');
-    if(!d.length)d.push(dy<0?'arrowup':'arrowdown');set(d);}
+  function aim(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),dz=r.width/6*.55,d=[];
+    // a little joystick: past the hub in a direction = that way; corners = diagonals; on the hub = stop
+    if(Math.hypot(dx,dy)>dz){const a=Math.atan2(dy,dx),s=Math.round(a/(Math.PI/4));const m={0:['arrowright'],1:['arrowdown','arrowright'],2:['arrowdown'],3:['arrowdown','arrowleft'],4:['arrowleft'],'-4':['arrowleft'],'-3':['arrowup','arrowleft'],'-2':['arrowup'],'-1':['arrowup','arrowright']};d.push(...m[s]);}
+    const was=DIRS.filter(k=>K[k]).join();set(d);if(d.join()!==was&&d.length&&navigator.vibrate)try{navigator.vibrate(6);}catch(_){}}
   pad.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();pid=e.pointerId;try{pad.setPointerCapture(pid);}catch(_){}aim(e);});
   pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();aim(e);});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;set([]);};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,end);
   addEventListener('blur',()=>{pid=null;set([]);});})();
 
+
+// ---- touch polish: a tiny buzz on hits and button presses (phones that support it), pause input when the app is hidden
+const _buzzHurt=hurt;hurt=function(n){const hp=B.php,sh=B.shield;const r=_buzzHurt.apply(this,arguments);try{if(navigator.vibrate&&(B.php!==hp||B.shield!==sh))navigator.vibrate(B.shield!==sh?[10,30,10]:25);}catch(_){}return r;};
+document.querySelectorAll('#pad .ab button').forEach(b=>b.addEventListener('pointerdown',()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in K)K[k]=0;document.querySelectorAll('#pad .on').forEach(b=>b.classList.remove('on'));}});
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
