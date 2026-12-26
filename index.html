@@ -8300,8 +8300,10 @@ if(!wallet.tutDone)setTimeout(()=>{if(mode==='title'&&!wallet.tutDone)startTutor
 // practice hits are capped so DOODLE lasts long enough to teach everything (about 5 hits to defeat)
 const _tutHit=rueHit;rueHit=function(){_tutHit();if(B.id==='tutor'&&!B.tired){B.dmg=Math.min(B.dmg,32);B.popTxt=null;}};
 
-// ---- the admin panel is BACK for testing (Ibrahim asked, 2026-12-26): type "admin" on the title screen.
-// To remove it again later, put the three "panel is gone" lines back (see git history).
+// ---- the admin panel is gone: nothing opens it, and any cheats left on in a save are switched off
+openAdmin=function(){};
+if(wallet.god||wallet.inf||wallet.allBoss){wallet.god=false;wallet.inf=false;wallet.allBoss=false;saveWallet();}
+const _noAdmUpd=update;update=function(dt){if(mode==='admin')mode='title';return _noAdmUpd(dt);};
 
 // ---- easter egg: the old cheat code now unlocks a harmless souvenir soul, plus a cheeky message
 const EGG={t:0,msg:null};
@@ -8310,9 +8312,8 @@ CEL.nicetry=(x,y,s)=>{const j=Math.floor(T*12)%4;const off=[[1,0],[-1,1],[0,-1],
   g.fillStyle='rgba(255,40,80,.85)';heartPath(x-s*.12*off[0],y,s);g.fill();g.fillStyle='rgba(60,220,255,.85)';heartPath(x+s*.12*off[0],y+s*.06*off[1],s);g.fill();
   g.fillStyle='#ffffff';heartPath(x,y,s*.82);g.fill();g.fillStyle='#000';const u=Math.max(1,Math.round(s*.16));g.fillRect(Math.round(x-u),Math.round(y-u*2.2),u*2,u);g.fillRect(Math.round(x+u*.5),Math.round(y-u*1.4),u,u);g.fillRect(Math.round(x-u*.5),Math.round(y-u*.6),u,u);g.fillRect(Math.round(x-u*.5),Math.round(y+u*.6),u,u);
   if(j===2){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.round(x-s*1.1),Math.round(y-s*.2),Math.round(s*2.2),Math.max(1,Math.round(s*.12)));}};
-function eggCode(){return openAdmin();}// while the admin panel is back, the arrow code opens it. The old joke:
-function eggCodeJoke(){const nu=!wallet.skins.includes('nicetry');if(nu){wallet.skins.push('nicetry');saveWallet();}EGG.t=0;EGG.msg=nu?['NICE TRY! NO CHEATS HERE.','...but here\'s a souvenir:','NEW SOUL: NICE TRY']:['STILL NO CHEATS.','(you already have the souvenir)'];SFX.spare();}
-function eggAdmin(){openAdmin();}
+function eggCode(){const nu=!wallet.skins.includes('nicetry');if(nu){wallet.skins.push('nicetry');saveWallet();}EGG.t=0;EGG.msg=nu?['NICE TRY! NO CHEATS HERE.','...but here\'s a souvenir:','NEW SOUL: NICE TRY']:['STILL NO CHEATS.','(you already have the souvenir)'];SFX.spare();}
+function eggAdmin(){EGG.t=0;EGG.msg=['ADMIN?','There is no admin here.','Only DOODLE. Hi!'];SFX.blip(true);}
 const _eggDraw=draw;draw=function(){_eggDraw();if(!EGG.msg)return;EGG.t+=1/60;if(EGG.t>4){EGG.msg=null;return;}g.setTransform(1,0,0,1,0,0);onColor(()=>{
   const w=380,h=24+EGG.msg.length*24,x=W/2-w/2,y=150;g.fillStyle='#000';g.fillRect(x,y,w,h);g.fillStyle='#fff';g.fillRect(x,y,w,3);g.fillRect(x,y+h-3,w,3);g.fillRect(x,y,3,h);g.fillRect(x+w-3,y,3,h);
   EGG.msg.forEach((l,i)=>pxTextP(l,Math.round(W/2-pxWidthP(l,2)/2),y+14+i*24,2,i===EGG.msg.length-1&&EGG.msg[0].startsWith('NICE')?'#ffffff':'#d8d8d8'));
