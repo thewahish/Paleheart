@@ -9141,6 +9141,22 @@ for(const[id,o]of NCE){const art=o.art;o.art=undefined;o.voice=o.voice||'#ffffff
   const b=BOSSES[id];b.art=pixelBoss(art,BW(),ncE_O);b.music=b.music2='nc_monster';NCE_IDS.push(id);
   FX[id]={col:b.voice,rim:'255,255,255',back(x,y,T){spot(x,y+20,'255,255,255');},front(){}};}
 
+// ---- mobile D-pad: one touch zone that follows your thumb (slide between arrows, diagonals work)
+(function(){const pad=document.querySelector('#pad .dpad');if(!pad)return;
+  const st=document.createElement('style');st.textContent='#pad .dpad{touch-action:none}#pad .dpad button.on{background:#fff;color:#000;box-shadow:0 0 0 #444;transform:translate(4px,4px)}#pad .dpad button{pointer-events:none}';document.head.appendChild(st);
+  const btn={};pad.querySelectorAll('button[data-k]').forEach(b=>{const c=b.cloneNode(true);b.replaceWith(c);btn[c.dataset.k]=c;});
+  const DIRS=['arrowup','arrowdown','arrowleft','arrowright'];let pid=null;
+  function set(dirs){for(const k of DIRS){const on=dirs.includes(k);if(on&&!K[k]){P[k]=1;if(typeof secretKey==='function')secretKey(k);}K[k]=on?1:0;if(btn[k])btn[k].classList.toggle('on',on);}}
+  function aim(e){const r=pad.getBoundingClientRect(),cw=r.width/3,ch=r.height/2,dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=[];
+    if(dx<-cw*.5)d.push('arrowleft');else if(dx>cw*.5)d.push('arrowright');
+    if(dy<-ch*.2)d.push('arrowup');else if(dy>ch*.2&&(Math.abs(dx)<=cw*.5||dy>ch*.85))d.push('arrowdown');
+    if(!d.length)d.push(dy<0?'arrowup':'arrowdown');set(d);}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();pid=e.pointerId;try{pad.setPointerCapture(pid);}catch(_){}aim(e);});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();aim(e);});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;set([]);};
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,end);
+  addEventListener('blur',()=>{pid=null;set([]);});})();
+
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
