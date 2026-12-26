@@ -1806,7 +1806,7 @@ function updRecipes(){const s=shop,n=FUSIONS.length,half=Math.ceil(n/2);
   if(wallet.skins.includes(f.id)){SFX.fail();s.msg=`You already made ${f.name}.`;return;}
   if(!ha||!hb){SFX.fail();s.msg=`You still need ${[ha?'':skinInfo(f.a).name,hb?'':skinInfo(f.b).name].filter(Boolean).join(' and ')}. Keep rolling!`;return;}
   openFusion();const L=ownedFusable();shop.f.a=f.a;shop.f.b=f.b;shop.f.gi=Math.max(0,L.findIndex(k=>k.id===f.a));shop.msg=`Z: fuse for ${f.cost} G   ·   X: change`;}
-function drawRecipes(){const s=shop,n=FUSIONS.length,half=Math.ceil(n/2),rh=36,y0=46;
+function drawRecipes(){const s=shop,n=FUSIONS.length,half=Math.ceil(n/2),rh=half>9?32:36,y0=46;
   g.font='bold 22px "Courier New",monospace';g.fillStyle='#ffb47a';g.fillText('RECIPE BOOK',16,30);g.font=FONT;g.fillStyle='#ffe27a';g.textAlign='right';g.fillText(goldTxt(),W-16,30);g.textAlign='left';
   FUSIONS.forEach((f,i)=>{const col=i<half?0:1,r=i<half?i:i-half,x=10+col*314,y=y0+r*rh,on=i===s.ri,made=wallet.skins.includes(f.id),ha=wallet.skins.includes(f.a),hb=wallet.skins.includes(f.b),om=f.id==='omniheart'||f.id==='godheart';
     g.fillStyle=on?'#2a2210':made?'#10201a':'#0c0a14';rr(x,y,306,rh-4,8);g.fill();g.strokeStyle=on?'#ffd34d':om?`hsl(${(T*120)%360},100%,65%)`:made?'#5aff8a':'#3a3450';g.lineWidth=on?3:1.5;rr(x,y,306,rh-4,8);g.stroke();
@@ -7899,7 +7899,7 @@ CEL.rue_peace=(x,y,s)=>{const gl=.5+.5*Math.sin(T*2);g.fillStyle=`rgba(255,255,2
   g.fillStyle='#bdbdbd';g.fillRect(x-s*.04,y-s*.75,s*.08,s*.3);g.fillRect(x+s*.04,y-s*.78,s*.18,s*.08);};
 const _exWin=winWith;winWith=function(ending){if(B.id==='vesper'){const id=ending==='fight'?'rue_blade':'rue_peace';if(!wallet.skins.includes(id)){wallet.skins.push(id);B.newSoul=SKIN_BY[id].name;}}
   const r=_exWin(ending);if(B.id==='vesper'&&ending!=='fight'&&exPacifist()){CR.t=0;CR.on=true;mode='credits';Music.play('calm');}return r;};
-const _exDrawWin=drawWin;drawWin=function(){_exDrawWin();if(B.newSoul){const t='NEW SOUL: '+B.newSoul.toUpperCase(),tw=pxWidthP(t,2);drawSkin(B.newSoul==='Red Knife'?'rue_blade':'rue_peace',40,112,14);pxTextP('NEW SOUL!',64,96,2,'#ffffff');pxTextP(B.newSoul.toUpperCase(),64,116,2,'#bdbdbd');}};
+const _exDrawWin=drawWin;drawWin=function(){_exDrawWin();if(B.newSoul){const t='NEW SOUL: '+B.newSoul.toUpperCase(),tw=pxWidthP(t,2);drawSkin(B.newSoulId||(B.newSoul==='Red Knife'?'rue_blade':'rue_peace'),40,112,14);pxTextP('NEW SOUL!',64,96,2,'#ffffff');pxTextP(B.newSoul.toUpperCase(),64,116,2,'#bdbdbd');}};
 const _exNew=newFight;newFight=function(id,ph){B.newSoul=null;return _exNew(id,ph);};
 
 // =====================================================================================
@@ -8300,10 +8300,8 @@ if(!wallet.tutDone)setTimeout(()=>{if(mode==='title'&&!wallet.tutDone)startTutor
 // practice hits are capped so DOODLE lasts long enough to teach everything (about 5 hits to defeat)
 const _tutHit=rueHit;rueHit=function(){_tutHit();if(B.id==='tutor'&&!B.tired){B.dmg=Math.min(B.dmg,32);B.popTxt=null;}};
 
-// ---- the admin panel is gone: nothing opens it, and any cheats left on in a save are switched off
-openAdmin=function(){};
-if(wallet.god||wallet.inf||wallet.allBoss){wallet.god=false;wallet.inf=false;wallet.allBoss=false;saveWallet();}
-const _noAdmUpd=update;update=function(dt){if(mode==='admin')mode='title';return _noAdmUpd(dt);};
+// ---- the admin panel is BACK for testing (Ibrahim asked, 2026-12-26): type "admin" on the title screen.
+// To remove it again later, put the three "panel is gone" lines back (see git history).
 
 // ---- easter egg: the old cheat code now unlocks a harmless souvenir soul, plus a cheeky message
 const EGG={t:0,msg:null};
@@ -8313,7 +8311,7 @@ CEL.nicetry=(x,y,s)=>{const j=Math.floor(T*12)%4;const off=[[1,0],[-1,1],[0,-1],
   g.fillStyle='#ffffff';heartPath(x,y,s*.82);g.fill();g.fillStyle='#000';const u=Math.max(1,Math.round(s*.16));g.fillRect(Math.round(x-u),Math.round(y-u*2.2),u*2,u);g.fillRect(Math.round(x+u*.5),Math.round(y-u*1.4),u,u);g.fillRect(Math.round(x-u*.5),Math.round(y-u*.6),u,u);g.fillRect(Math.round(x-u*.5),Math.round(y+u*.6),u,u);
   if(j===2){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.round(x-s*1.1),Math.round(y-s*.2),Math.round(s*2.2),Math.max(1,Math.round(s*.12)));}};
 function eggCode(){const nu=!wallet.skins.includes('nicetry');if(nu){wallet.skins.push('nicetry');saveWallet();}EGG.t=0;EGG.msg=nu?['NICE TRY! NO CHEATS HERE.','...but here\'s a souvenir:','NEW SOUL: NICE TRY']:['STILL NO CHEATS.','(you already have the souvenir)'];SFX.spare();}
-function eggAdmin(){EGG.t=0;EGG.msg=['ADMIN?','There is no admin here.','Only DOODLE. Hi!'];SFX.blip(true);}
+function eggAdmin(){openAdmin();}
 const _eggDraw=draw;draw=function(){_eggDraw();if(!EGG.msg)return;EGG.t+=1/60;if(EGG.t>4){EGG.msg=null;return;}g.setTransform(1,0,0,1,0,0);onColor(()=>{
   const w=380,h=24+EGG.msg.length*24,x=W/2-w/2,y=150;g.fillStyle='#000';g.fillRect(x,y,w,h);g.fillStyle='#fff';g.fillRect(x,y,w,3);g.fillRect(x,y+h-3,w,3);g.fillRect(x,y,3,h);g.fillRect(x+w-3,y,3,h);
   EGG.msg.forEach((l,i)=>pxTextP(l,Math.round(W/2-pxWidthP(l,2)/2),y+14+i*24,2,i===EGG.msg.length-1&&EGG.msg[0].startsWith('NICE')?'#ffffff':'#d8d8d8'));
@@ -8419,6 +8417,295 @@ const _fxDraw=draw;draw=function(){_fxDraw();fx2Draw();};
 // settings hooks: draw/update the settings screen, apply volumes, honour screen shake
 const _stgDraw=draw;draw=function(){if(mode==='settings'){g.setTransform(1,0,0,1,0,0);drawSettings();fx2Draw();return;}return _stgDraw();};
 const _stgUpd=update;update=function(dt){stgApply();if(mode==='settings'){T+=dt;return updSettings();}const r=_stgUpd(dt);if(!stg().shake){shakeS=0;if(typeof B!=='undefined')B.shake=0;}return r;};
+// =====================================================================================
+// ASTERISK, UPGRADED. It reads your save out loud, rewrites the rules mid-fight, plays a
+// "PREVIOUSLY ON PALEHEART" recap of everything you did, becomes its FINAL DRAFT while every
+// friend you made cheers you on, and at the very end hands YOU the pen for the last line.
+// =====================================================================================
+const AST=()=>B.id===SECRET_ID?(B.ast||(B.ast={})):null;
+const astFast=()=>!!(RUN.rush||RUN.endless);
+function astStats(){const S0=wallet.stats||{},e=S0.ends||{};
+  const all=[...ORDER,...MONSTERS,'vesper'].filter((b,i,a)=>BOSSES[b]&&a.indexOf(b)===i&&b!==SECRET_ID&&b!=='tutor'&&b!=='custom');
+  const res=b=>e[b+':spare']?'spare':e[b+':mercy']?'mercy':e[b+':fight']?'fight':null;
+  const met=all.filter(res);
+  return{met,res,spared:met.filter(b=>e[b+':spare']||e[b+':mercy']),killed:met.filter(b=>e[b+':fight']),
+    deaths:S0.deaths||0,crits:S0.crits||0,rolls:wallet.rolls||0,gold:wallet.gold||0,lv:wallet.lv||1,skins:(wallet.skins||[]).length};}
+function astQuote(b,S){try{const en=BOSSES[b].endings();return(en[S.res(b)]||en.spare)[1]||'';}catch(e){return'';}}
+// ---- 1. it knows your save
+function astKnow(){const S=astStats(),sk=((SKIN_BY[wallet.skin]||{}).name||'THAT ONE').toUpperCase(),L=[];
+  L.push(`> YOU SPARED ${S.spared.length}. YOU KILLED ${S.killed.length}. I KEPT COUNT. I ALWAYS KEEP COUNT.`);
+  L.push(S.deaths?`> YOU DIED ${S.deaths} TIME${S.deaths>1?'S':''} ON THE WAY HERE. I NARRATED EVERY SINGLE ONE.`:'> YOU NEVER DIED. NOT ONCE. DO YOU KNOW HOW BORING THAT IS TO NARRATE?');
+  const q=S.spared.filter(b=>ORDER.includes(b));
+  if(q.length){const b=q[(B.turn*3+1)%q.length],line=astQuote(b,S);if(line)L.push(`> ${BOSSES[b].name}. "${line.toUpperCase()}" I WROTE THAT DOWN.`);}
+  L.push(S.rolls?`> YOU ROLLED FOR SOULS ${S.rolls} TIMES. AND YOU PICKED ${sk}?`:'> YOU NEVER ROLLED FOR A SINGLE SOUL. SENSIBLE. DULL, BUT SENSIBLE.');
+  L.push(`> ${S.crits} PERFECT HITS. LEVEL ${S.lv}. ${S.gold} GOLD. I KNOW WHAT'S IN YOUR POCKETS TOO.`);
+  return L;}
+ncB_ast.intro=function(){const S=astStats();return["* You wake up somewhere white. Not a room. A page.","* Lines of text scroll past in the distance. A field. A tent. A desert. Everything you did.","* Every line starts with the same little star.","* The star turns around.",
+  "> ...YOU SPARED ALL OF THEM. THAT IS NOT HOW I WROTE IT.",`> ${S.spared.length} SPARED. ${S.killed.length} KILLED. ${S.deaths} DEATHS. OH YES. I WAS WATCHING.`,"> FINE. I WILL TAKE OUT THE PARTS YOU KEEP USING."];};
+ncB_ast.acts[0].run=()=>["* ASTERISK. ATK 11. It narrated your whole journey. Nobody ever narrated it.","* It can write NEW RULES at the edge of the page. Read them before the attack starts."];
+// ---- 2. it rewrites the rules
+const AST_RULES={
+ heavy:{say:'* "YOUR SOUL IS NOW HEAVY."',short:'YOUR SOUL IS HEAVY',atk:['ncB_as_prose','ncB_as_buttons'],apply(A){A.heavy=true;soul.heavy=true;SFX.heavy();}},
+ flip:{say:'* "LEFT IS NOW RIGHT. UP IS NOW DOWN."',short:'LEFT IS RIGHT',apply(A){A.invert=true;}},
+ dark:{say:'* "THE LIGHTS GO OUT."',short:'LIGHTS OUT',atk:['ncB_as_stars','ncB_as_ink'],apply(A){A.dark=true;A.lvl*=.85;}},
+ tiny:{say:'* "THE BOX IS NOW VERY SMALL."',short:'TINY BOX',atk:['ncB_as_redact','ncB_as_quill'],apply(A){setBox(Math.round(box.tw*.62),Math.round(box.th*.66));soul.x=W/2;soul.y=390-box.th/2;A.lvl*=.9;}},
+ follow:{say:'* "THE STARS NOW FOLLOW YOU."',short:'THE STARS FOLLOW YOU',apply(A){astFollow(A);}}};
+function astFollow(A){const t0=A.tick;A.tick=function(X,dt,t,lvl){t0.call(this,X,dt,t,lvl);every(X,'fo',1.5/lvl,dt,()=>{const x=R(box.x+10,box.x+box.w-10);
+  circ(x,box.y-8,7,0,60,{look:'ncB_star',r:7,dmg:4,life:5,spin:4,upd(b,dt2){if(b.t<2.4)homing(b,dt2,2.4,85*lvl);}});});};}
+function astPickRule(){const A=AST();A.rn=(A.rn||0)+1;
+  if(B.phase===2)return AST_RULES[['heavy','flip','follow','dark','tiny'][(A.rn-1)%5]];
+  if(B.phase>=3&&A.rn%2===0)return AST_RULES[['tiny','follow','flip','heavy'][(A.rn/2)%4|0]];return null;}
+const _astTurn=bossTurn;bossTurn=function(){const A=AST();if(!A)return _astTurn();const p=curPhase();
+  if(p>=3&&!A.recapped){A.recapped=1;B.phase=3;writeSave({boss:B.id,phase:3});SFX.phase();shakeS=10;flash=.6;
+    if(astFast())return say(BOSS.phaseText[3],startAttack);
+    return say(["* One of ASTERISK's points snaps off. Ink everywhere.","> ...FINE. BEFORE THE LAST CHAPTER, A RECAP.","> SO EVERYONE REMEMBERS HOW WE GOT HERE."],astRecapStart);}
+  if(p===2&&B.phase<2){B.phase=2;writeSave({boss:B.id,phase:2});SFX.phase();shakeS=10;flash=.6;const r=astPickRule();A.next=r;A.stampAt=T;
+    return say(["* ASTERISK tears out the page and starts a new one.","> CHAPTER TWO. MY STORY. MY RULES.","* ASTERISK writes a new rule at the edge of the page:",r.say],startAttack);}
+  if(B.phase===1){const L=astKnow();return say([L[B.turn%L.length]],startAttack);}
+  const r=astPickRule();if(r){A.next=r;A.stampAt=T;SFX.warn();const L=BOSS.lines[B.phase];return say([L[B.turn%L.length],"* ASTERISK writes a new rule:",r.say],startAttack);}
+  return _astTurn();};
+const _astStart=startAttack;startAttack=function(name){const A=AST();if(!A)return _astStart(name);const r=A.next;A.next=null;A.rule=r||null;
+  if(r&&!name&&r.atk)name=pick(r.atk);const out=_astStart(name);if(r&&B.atk)r.apply(B.atk);
+  if(A.form&&B.atk&&B.atk.final){const t0=B.atk.tick;B.atk.tick=function(X,dt,t,lvl){const st=t<4.5?0:t<9?1:t<13.5?2:3;
+    if(st!==X.rs){X.rs=st;X.invert=st===1;A.rule=[null,AST_RULES.flip,AST_RULES.follow,{short:'NO MORE RULES. ONLY THE END'}][st];if(st)A.stampAt=T,SFX.warn();if(st===2)astFollow(X);}
+    return t0.call(this,X,dt,t,lvl);};}
+  return out;};
+// ---- 4. "previously on PALEHEART": a recap of everything you did
+function astRecapStart(){const A=AST(),S=astStats();bullets=[];
+  const cards=ORDER.filter(b=>S.res(b)),crowd=[...MONSTERS,'vesper'].filter((b,i,a)=>BOSSES[b]&&a.indexOf(b)===i&&S.res(b)&&!ORDER.includes(b)&&b!=='tutor'&&b!=='custom');
+  const segs=[{k:'title',d:3.4},...cards.map((id,i)=>({k:'card',id,i,d:2.6})),...(crowd.length?[{k:'crowd',d:crowd.length*.09+2.6}]:[]),{k:'stats',d:6.5},{k:'end',d:2.8}];
+  let at=0;for(const s of segs){s.at=at;at+=s.d;}
+  A.rc={t:0,segs,total:at,crowd,S,done:{}};B.state='recap';Music.play('ast_recap');}
+function updRecap(dt){const C=B.ast.rc;C.t+=dt;
+  if(back())C.t=C.total;else if(ok()){const s=C.segs.find(s=>C.t<s.at+s.d);if(s)C.t=s.at+s.d;}
+  if(C.t>=C.total)return astRecapEnd();
+  const s=C.segs.find(s=>C.t<s.at+s.d);if(s&&!C.done[s.at]){C.done[s.at]=1;SFX.card();}
+  if(s&&s.k==='card'&&C.t-s.at>.7&&!C.done[s.at+'s']){C.done[s.at+'s']=1;SFX.thud();shakeS=3;}}
+function astRecapEnd(){const S=B.ast.rc.S;B.ast.rc=null;B.state='talk';Music.play(BOSS.music);
+  say(["> THAT WAS YOU. ALL OF IT.",S.killed.length?`> ${S.spared.length} YOU LET GO. ${S.killed.length} YOU DIDN'T. I WROTE DOWN BOTH.`:`> ${S.spared.length} PEOPLE YOU COULD HAVE HURT. YOU DIDN'T HURT ANY OF THEM.`,
+    "> ...BUT THIS CHAPTER IS MINE.","> I'LL WRITE THE ENDING MYSELF! I'LL WRITE ALL OF IT!"],()=>startAttack());}
+const astC=(s,y,sc,c)=>pxTextP(s,Math.round(W/2-pxWidthP(s,sc)/2),Math.round(y),sc,c);
+function astWrap(s,maxW,sc){const out=[];let line='';for(const w of s.split(' ')){const t=line?line+' '+w:w;if(pxWidthP(t,sc)>maxW&&line){out.push(line);line=w;}else line=t;}if(line)out.push(line);return out;}
+function astFilm(){g.fillStyle='#000';g.fillRect(0,0,W,H);for(let i=0;i<70;i++){g.fillStyle=i%3?'#1c1c1c':'#303030';g.fillRect(Math.random()*W|0,Math.random()*H|0,2,2);}
+  if(Math.random()<.35){g.fillStyle='rgba(255,255,255,.10)';g.fillRect(Math.random()*W|0,0,1,H);}}
+function astArtAt(id,x,y,sc,a){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(sc,sc);try{BOSSES[id].art(0,0,T,1,0);}catch(e){}g.restore();g.globalAlpha=1;}
+function astStamp(txt,x,y,k,rot){const sc=txt.length>8?2:3,w=pxWidthP(txt,sc)+20,h=sc*7+16,z=k<1?1+(1-k)*1.4:1;g.save();g.translate(x,y);g.rotate(rot);g.scale(z,z);g.globalAlpha=Math.min(1,k*1.5);
+  g.fillStyle='#000';g.fillRect(-w/2,-h/2,w,h);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(-w/2+3,-h/2+3,w-6,h-6);pxTextP(txt,Math.round(-w/2+10),Math.round(-h/2+8),sc,'#fff');g.restore();g.globalAlpha=1;}
+function drawRecap(){const C=B.ast.rc;if(!C)return;astFilm();const s=C.segs.find(s=>C.t<s.at+s.d)||C.segs[C.segs.length-1],lt=C.t-s.at,S=C.S;
+  const flip=Math.max(.02,Math.min(1,lt/.25,(s.d-lt)/.25));g.save();g.translate(W/2,0);g.scale(s.k==='card'?flip:1,1);g.translate(-W/2,0);
+  if(s.k==='title'){const a=Math.min(1,lt/1);g.globalAlpha=a;astC('PREVIOUSLY ON',150,3,'#bdbdbd');astC('PALEHEART',190,6,'#ffffff');g.globalAlpha=1;
+    if(lt>1.4)astC('* * *',262,3,'#8c8c8c');if(lt>2)astC('A STORY BY YOU. NARRATED BY ASTERISK.',300,2,'#8c8c8c');}
+  else if(s.k==='card'){const r=S.res(s.id),kill=r==='fight';astC(`CHAPTER ${s.i+1}`,34,2,'#8c8c8c');
+    astArtAt(s.id,W/2,168,.78,kill?.35:1);astC(BOSSES[s.id].name,272,4,'#ffffff');
+    astWrap('* '+astQuote(s.id,S).toUpperCase(),520,2).forEach((l,i)=>astC(l,318+i*22,2,'#bdbdbd'));
+    if(lt>.7)astStamp(kill?'KILLED':r==='mercy'?'BEAT, THEN SPARED':'SPARED',470,96,Math.min(1,(lt-.7)/.14),-.18);}
+  else if(s.k==='crowd'){const n=C.crowd.length,cols=Math.min(9,n),rows=Math.ceil(n/cols),cw=600/cols,ch=Math.min(84,330/rows);astC('AND EVERYONE ELSE YOU MET',34,3,'#ffffff');
+    C.crowd.forEach((id,i)=>{const k=(lt-i*.09)/.18;if(k<0)return;const x=20+cw*(i%cols+.5),y=110+ch*Math.floor(i/cols),kill=S.res(id)==='fight',z=Math.min(1.15,k)*(Math.min(.3,ch/220));
+      astArtAt(id,x,y,z,kill?.35:1);if(k>1){const t2=kill?'KILLED':'SPARED';pxTextP(t2,Math.round(x-pxWidthP(t2,1)/2),Math.round(y+ch*.42),1,kill?'#8c8c8c':'#ffffff');}});
+    if(lt>n*.09+.3)astC(`${n} MORE PAGES`,438,2,'#8c8c8c');}
+  else if(s.k==='stats'){astC('YOUR STORY SO FAR',44,4,'#ffffff');
+    const rows=[['SPARED',S.spared.length],['KILLED',S.killed.length],['TIMES YOU DIED',S.deaths],['PERFECT HITS',S.crits],['SOULS ROLLED',S.rolls],['SOULS COLLECTED',S.skins],['LEVEL',S.lv]];
+    rows.forEach(([l,v],i)=>{const k=(lt-.4-i*.5)/.5;if(k<0)return;const y=112+i*38,val=String(Math.round(v*Math.min(1,k)));pxTextP(l,140,y,3,'#ffffff');
+      for(let x=140+pxWidthP(l,3)+10;x<480-pxWidthP(val,3)-10;x+=10)g.fillStyle='#555',g.fillRect(x,y+16,4,4);pxTextP(val,480-pxWidthP(val,3),y,3,'#ffffff');});
+    if(lt>4.3)astC('* THE NARRATOR SAW ALL OF IT.',400,2,'#bdbdbd');}
+  else if(s.k==='end'){if(lt>.3)astC('AND NOW...',170,3,'#bdbdbd');if(lt>1.2)astC('THE LAST CHAPTER',220,5,'#ffffff');}
+  g.restore();g.fillStyle='#000';g.fillRect(0,0,W,16);g.fillRect(0,H-16,W,16);pxTextP('Z: NEXT   X: SKIP',14,H-12,1,'#666');}
+// ---- 7. the true final form, and every friend you made shows up
+ncB_ast.music2='ast_final';
+const _astFin=startFinale;startFinale=function(){const A=AST();if(!A||A.final)return _astFin();A.final=1;Music.play(null);bullets=[];
+  say(["* ASTERISK stops writing.","> ...NO.","> NOT LIKE THIS. NOT WITH ME ON THE LAST PAGE.","> IF THE STORY WON'T END MY WAY... THEN I'LL REWRITE MYSELF."],()=>{A.form=1;flash=1;shakeS=26;SFX.crash();SFX.shatter();SFX.phase();Music.play('ast_final');
+    say(["* ASTERISK tears itself out of the page and writes itself again. Bigger. Darker. Every word at once.","* ASTERISK: FINAL DRAFT."],astFriendsStart);});};
+const AST_CHEER=["YOU'VE GOT THIS!","WE'RE HERE!","DON'T GIVE UP!","KEEP GOING!","YOU SPARED ME. NOW I'VE GOT YOU.","ONE MORE PAGE!","WE BELIEVE IN YOU!","GO! GO! GO!","WRITE YOUR OWN ENDING!","WE'RE NOT GOING ANYWHERE."];
+function astFriendsStart(){const S=astStats(),A=AST();const list=[...S.spared.filter(b=>ORDER.includes(b)),...S.spared.filter(b=>!ORDER.includes(b))];
+  if(!list.length||astFast()){B.php=B.pmax;SFX.heal();return say(list.length?["* Everyone you spared is cheering for you, somewhere.","* HP fully restored."]:["* You look around for help. Nobody comes.","* ...You keep going anyway. HP fully restored."],()=>startFinale());}
+  A.fr={t:0,list,d:Math.min(9,1.4+list.length*.11+2.6)};B.state='friends';SFX.spare();}
+function updFriends(dt){const F=B.ast.fr;const t0=F.t;F.t+=dt;if(ok()&&F.t>.5)F.t=Math.max(F.t,F.d);
+  const n=F.list.length,step=(F.d-4)/n;for(let i=0;i<n;i++){const at=1.4+i*step;if(t0<at&&F.t>=at&&i%2===0)SFX.blip(false);}
+  if(F.t>=F.d){B.ast.fr=null;B.state='talk';B.php=B.pmax;B.shield=3;SFX.heal();flash=.6;
+    say([`* Everyone you ever spared is here. All ${n} of them.`,"* They're cheering for you. You are filled with something stronger than DETERMINATION.","* HP fully restored. Your friends will block the next 3 hits."],()=>startFinale());}}
+function drawFriends(){const F=B.ast.fr;if(!F)return;g.fillStyle='#000';g.fillRect(0,0,W,H);const n=F.list.length,step=(F.d-4)/n,t=F.t;
+  for(let k=0;k<4;k++){const r=((t*90+k*80)%320);g.strokeStyle=`rgba(255,255,255,${Math.max(0,.35-r/900)})`;g.lineWidth=3;g.beginPath();g.arc(320,236,r,0,7);g.stroke();}
+  let last=-1;F.list.forEach((id,i)=>{const k=(t-1.4-i*step)/.25;if(k<0)return;last=i;const a=-Math.PI/2+(i+.5)/n*Math.PI*2,x=320+Math.cos(a)*(n>24?236:200),y=232+Math.sin(a)*(n>24?140:120)+Math.sin(T*6+i)*3,z=(n>24?.19:.24)*Math.min(1.2,k);astArtAt(id,x,y,z,1);});
+  const pulse=1+Math.sin(T*5)*.06;drawSkin(wallet.skin,320,236,Math.max(6,Math.round(22*Math.min(1,t/.8)*pulse)));
+  if(last>=0){const nm=BOSSES[F.list[last]].name,ch=AST_CHEER[(last*7)%AST_CHEER.length],s=`${nm}: ${ch}`;g.fillStyle='#000';g.fillRect(W/2-pxWidthP(s,2)/2-10,412,pxWidthP(s,2)+20,30);astC(s,420,2,'#ffffff');}
+  if(t>F.d-2.4)astC('EVERYONE YOU SPARED IS HERE',40,3,'#ffffff');pxTextP('Z: SKIP',14,H-12,1,'#666');}
+// ---- 6. you write the last line
+const AST_LINES={fight:["* AND THEN THERE WAS NO ONE LEFT TO TELL IT.","* AND THE HERO WALKED ON, IN TOTAL SILENCE.","* AND THE LITTLE STAR AT THE START OF EVERY LINE WENT OUT."],
+  mercy:["* AND EVERYONE, EVEN THE NARRATOR, WENT HOME.","* AND FROM THEN ON, EVERY LINE ENDED WITH A SMILE.","* AND THE HERO AND THE NARRATOR WROTE THE NEXT ONE TOGETHER."]};
+AST_LINES.spare=AST_LINES.mercy;
+const astCanType=()=>{try{return!matchMedia('(pointer:coarse)').matches;}catch(e){return true;}};
+const _astWin=winWith;winWith=function(ending){const A=AST();if(!A||A.penDone||astFast()||!AST_LINES[ending])return _astWin(ending);
+  A.pen={ending,opts:[...AST_LINES[ending],...(astCanType()?['WRITE MY OWN...']:[])],sel:0,ph:'choose',t:0,txt:'',own:false};B.state='pen';Music.play(null);SFX.select();};
+function astPenPick(line,own){const P2=B.ast.pen;P2.line=line.startsWith('*')?line:'* '+line;P2.own=own;P2.ph='write';P2.t=0;SFX.select();
+  P2.reply=P2.ending==='fight'?(own?"* The page keeps your words. Nobody else will ever read them.":"* The page keeps your line. There is no one left to argue with it."):own?"> ...I WOULD NEVER HAVE WRITTEN THAT. THAT IS WHY IT IS GOOD.":"> ...THAT IS A GOOD LINE. BETTER THAN MINE.";}
+function updPen(dt){const P2=B.ast.pen;P2.t+=dt;
+  if(P2.ph==='choose'){const n=P2.opts.length;if(upP()){P2.sel=(P2.sel+n-1)%n;SFX.move();}if(downP()){P2.sel=(P2.sel+1)%n;SFX.move();}
+    if(ok()&&P2.t>.4){if(P2.opts[P2.sel]==='WRITE MY OWN...'){P2.ph='type';P2.txt='';SFX.select();}else astPenPick(P2.opts[P2.sel],false);}}
+  else if(P2.ph==='write'){const need=P2.line.length/26+P2.reply.length/40+.8;if(Math.floor(P2.t*26)%3===0&&P2.t*26<P2.line.length)SFX.blip(false);
+    if(ok()&&P2.t>.3){if(P2.t<need)P2.t=need;else{B.ast.penDone=true;B.astLine=P2.line;const S0=wallet.stats;S0.astLines=S0.astLines||{};S0.astLines[P2.ending]=P2.line;if(P2.own)S0.astOwn=1;saveWallet();SFX.select();winWith(P2.ending);}}}}
+addEventListener('keydown',e=>{if(!(mode==='battle'&&B.id===SECRET_ID&&B.state==='pen'&&B.ast&&B.ast.pen&&B.ast.pen.ph==='type'))return;const P2=B.ast.pen,k=e.key;e.stopImmediatePropagation();e.preventDefault();
+  if(k==='Enter'){if(P2.txt.trim())astPenPick(P2.txt.trim(),true);}else if(k==='Escape'){P2.ph='choose';P2.t=.5;SFX.back();}else if(k==='Backspace')P2.txt=P2.txt.slice(0,-1);
+  else if(k.length===1&&/[A-Za-z0-9 .,!?'-]/.test(k)&&P2.txt.length<44){P2.txt+=k.toUpperCase();SFX.blip(false);}},true);
+function drawQuill(x,y){g.save();g.translate(x,y);g.rotate(-.7);g.fillStyle='#000';g.beginPath();g.moveTo(0,0);g.lineTo(6,-6);g.quadraticCurveTo(26,-40,44,-66);g.quadraticCurveTo(18,-30,2,-4);g.fill();
+  g.strokeStyle='#e8e8e8';g.lineWidth=1;for(let k=0;k<6;k++){g.beginPath();g.moveTo(10+k*5,-12-k*8);g.lineTo(16+k*5,-14-k*8);g.stroke();}g.restore();}
+function drawPen(){const P2=B.ast.pen;if(!P2)return;g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#e8e8e8';g.fillRect(80,30,480,420);
+  g.fillStyle='#a8a8a8';for(let y=118;y<440;y+=30)g.fillRect(96,y,448,1);g.fillRect(124,30,1,420);
+  astC('THE LAST LINE',50,4,'#000000');astC(P2.ending==='fight'?'ITS QUILL IS LYING ON THE PAGE.':'ASTERISK HANDS YOU THE QUILL.',92,2,'#555555');
+  if(P2.ph==='choose'){let y=134;P2.opts.forEach((o,i)=>{const on=i===P2.sel,L=astWrap(o,400,2);L.forEach((l,j)=>pxTextP(l,140,y+j*22,2,on?'#000000':'#6a6a6a'));if(on)drawSoul(116,y+7);y+=L.length*22+26;});
+    pxTextP('UP/DOWN: CHOOSE   Z: WRITE IT',140,420,1,'#555555');}
+  else if(P2.ph==='type'){pxTextP('TYPE YOUR OWN LAST LINE:',140,140,2,'#000000');const s='* '+P2.txt+(Math.floor(T*2.5)%2?'_':' ');astWrap(s,400,2).forEach((l,j)=>pxTextP(l,140,190+j*26,2,'#000000'));
+    pxTextP(`${P2.txt.length}/44   ENTER: DONE   ESC: BACK`,140,420,1,'#555555');}
+  else{const n=Math.floor(P2.t*26),L=astWrap(P2.line,372,3);let left=n,yy=150,lx=140,ly=150;L.forEach((l,j)=>{const part=l.slice(0,Math.max(0,left));left-=l.length+1;pxTextP(part,140,yy+j*34,3,'#000000');if(part.length){lx=140+pxWidthP(part,3);ly=yy+j*34;}});
+    if(n<P2.line.length)drawQuill(lx+4,ly+18);else{const rt=P2.t-P2.line.length/26-.4;if(rt>0){const m=Math.floor(rt*40);astWrap(P2.reply,420,2).reduce((lf,l,j)=>{pxTextP(l.slice(0,Math.max(0,lf)),140,150+L.length*34+30+j*24,2,'#555555');return lf-l.length-1;},m);
+      if(m>P2.reply.length&&Math.floor(T*2)%2)pxTextP('Z: CONTINUE',140,420,1,'#555555');}}}}
+const _astEnds=ncB_ast.endings;ncB_ast.endings=function(){const e=_astEnds();if(B.id===SECRET_ID&&B.astLine)for(const k in e)e[k]=[e[k][0],e[k][1],B.astLine];return e;};
+ACH.push({id:'ghostwriter',name:'Ghostwriter',d:'Write the last line of ASTERISK\'s story in your own words.',g:2000,c:()=>!!(wallet.stats&&wallet.stats.astOwn)});
+// ---- the hook-up: new states, overlays, friend blocks
+const _astHurt=hurt;hurt=function(n){const A=AST(),s0=B.shield||0;_astHurt(n);if(A&&(B.shield||0)<s0)A.blockAt=T;};
+const _astNew=newFight;newFight=function(id,ph){B.ast=null;B.astLine=null;return _astNew(id,ph);};
+const _astUpd=update;update=function(dt){if(mode==='battle'&&B.id===SECRET_ID&&B.ast&&!talk){const s=B.state;if(s==='recap'||s==='friends'||s==='pen'){T+=dt;flash=Math.max(0,flash-dt);shakeS=Math.max(0,shakeS-dt*30);
+  if(s==='recap')updRecap(dt);else if(s==='friends')updFriends(dt);else updPen(dt);return;}}return _astUpd(dt);};
+const _astDraw=drawBattle;drawBattle=function(){const A=B.id===SECRET_ID?B.ast:null;if(A&&!talk){if(B.state==='recap')return drawRecap();if(B.state==='friends')return drawFriends();if(B.state==='pen')return drawPen();}
+  _astDraw();if(!A)return;
+  if(talk&&A.next&&A.stampAt!=null)astStamp('NEW RULE',488,74,Math.min(1,(T-A.stampAt)/.15),-.14);
+  if(B.state==='attack'&&!talk){if(A.rule){const s='RULE: '+A.rule.short,w=pxWidthP(s,2),k=Math.min(1,(T-(A.stampAt||0))/.2);g.fillStyle='#000';g.fillRect(W/2-w/2-8,box.y-30,w+16,22);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(W/2-w/2-8,box.y-30,w+16,22);
+      astC(s,box.y-25+(1-k)*-8,2,'#ffffff');}
+    if(B.shield>0){const s=`FRIENDS WILL BLOCK ${B.shield}`;pxTextP(s,Math.round(box.x+box.w-pxWidthP(s,1)-8),Math.round(box.y+box.h-12),1,'#bdbdbd');}
+    if(A.blockAt!=null&&T-A.blockAt<1.1)astC('A FRIEND BLOCKED IT!',box.y-56-(T-A.blockAt)*14,2,'#ffffff');}};
+// ---- the upgraded look: a robe of written pages, an asterisk head with one watching eye, a feather quill,
+// an open book, pages orbiting. FINAL DRAFT: inverted, quill wings, three eyes, a halo of letters.
+function astBuild(p,f,ph){const cx=30,rot=f*Math.PI/12*(ph>=2?2:1),b=[0,1,0,-1][f];
+  // the quill: shaft, feather vane with notches, nib
+  const qx=(t)=>46+18*t,qy=(t)=>64-61*t;
+  for(let i=0;i<=44;i++){const t=.48+i/88,x=qx(t),y=qy(t),k=(t-.48)/.52,wl=Math.sin(Math.PI*Math.min(1,k*1.05))*6.5,wr=Math.sin(Math.PI*k)*3.5;if(i%6===4)continue;
+    p.line(x,y,x-.959*wl+.283*wl*.6,y-.283*wl-.959*wl*.6,2);p.line(x,y,x+.959*wr+.283*wr*.6,y+.283*wr-.959*wr*.6,2);}
+  p.line(46,64,64,3,2);p.line(47,64,65,3,2);
+  // robe of pages, torn hem
+  p.poly([[cx-9,29],[cx+9,29],[cx+21,67],[cx-21,67]],2);
+  for(let x=cx-21;x<cx+22;x+=3)if(((x+f*3)>>1)%3===0)p.rect(x,65,2,3,0);
+  // collar: a fan of pages
+  for(let i=-3;i<=3;i++)p.poly([[cx+i*3-2,32],[cx+i*3+2,32],[cx+i*5+2,25+Math.abs(i)],[cx+i*5-2,24+Math.abs(i)]],Math.abs(i)%2?4:2);
+  // arms: book in the left hand, quill in the right
+  p.thick(cx-8,31,cx-16,41+b,1.6,2);p.poly([[cx-29,38+b],[cx-19,41+b],[cx-19,50+b],[cx-29,47+b]],2);p.poly([[cx-19,41+b],[cx-10,37+b],[cx-10,46+b],[cx-19,50+b]],2);
+  p.thick(cx+8,31,51,40,1.6,2);p.ell(52,40,2.5,2.5,2);
+  // the asterisk head
+  for(let i=0;i<6;i++){if(ph>=3&&i===4)continue;const a=rot+i*Math.PI/3,r=(ph>=3&&i===1)?8:13;for(let s=0;s<=r;s++){const rr=2.5-1.5*s/r;p.ell(cx+Math.cos(a)*s,14+Math.sin(a)*s,rr,rr,2);}}
+  p.ell(cx,14,6,6,2);
+  p.outline(1);
+  // details on top: the eye, writing on the robe, the fold, a ribbon, the book's lines, the nib
+  p.ell(cx,14,4.3,3.3,1);p.ell(cx,14,3.2,2.2,2);p.rect(cx-1+[0,1,0,-1][f],13,2,2,1);if(f===2&&ph<3)p.rect(cx-3,13,7,2,1);
+  for(let y=36;y<63;y+=3){const half=9+Math.round((y-29)*12/38);let x=cx-half+2,k=y+f;while(x<cx+half-2){const len=2+((k*7)%5);for(let j=0;j<len&&x+j<cx+half-2;j++){const xx=x+j;if(p.get(xx,y)===2&&!(ph>=3&&(xx<cx-half+6||xx>cx+half-6)))p.px(xx,y,4);}x+=len+1;k++;}
+    if(ph>=2&&y%9===0)p.line(cx-half+4,y,cx+half-6,y+1,1);}
+  p.line(cx,33,cx,64,5);p.line(cx+4,32,cx+5,58,1);p.px(cx+4,59,1);p.px(cx+6,59,1);
+  for(let k=0;k<3;k++){p.line(cx-27,41+k*2+b,cx-21,43+k*2+b,4);p.line(cx-17,42+k*2+b,cx-12,39+k*2+b,4);}
+  p.rect(45,62,3,3,1);const dy=(f*3)%8;p.px(46,67-((7-dy)%4),1);
+  if(ph>=2){p.ell(cx-7,53,2,1.5,1);p.ell(cx+9,45,1.5,1.5,1);p.px(cx+3,40,1);}
+  if(ph>=3){p.line(cx+2,8,cx-1,12,1);p.line(cx-1,12,cx+1,15,1);p.line(cx-14,60,cx-10,52,1);}}
+function astBuildFinal(p,f,ph){const cx=44,rot=f*Math.PI/8,fl=[0,-1,-2,-1][f];
+  // quill wings, three a side
+  for(const sd of[-1,1])for(let k=0;k<3;k++){const ang=-Math.PI/2+sd*(.95+k*.42)+sd*[0,.04,.08,.04][f],L=34-k*3,bx=cx+sd*9,by=44+fl;
+    for(let s=7;s<=L;s++){if(s%5===3)continue;const x=bx+Math.cos(ang)*s,y=by+Math.sin(ang)*s,w=Math.sin(Math.PI*(s-7)/(L-7))*(4.2-k*.5);p.ell(x,y,Math.max(.6,w),Math.max(.6,w),2);}}
+  // the inverted robe: black page, white writing
+  p.poly([[cx-11,32+fl],[cx+11,32+fl],[cx+27,71],[cx-27,71]],1);
+  for(let x=cx-27;x<cx+28;x+=4)if(((x+f*2)>>2)%2)p.rect(x,68,3,4,0);
+  // arms: one raises a giant quill
+  p.thick(cx-10,34+fl,cx-22,24+fl,1.8,1);p.thick(cx+10,34+fl,cx+22,44,1.8,1);
+  p.line(cx-34,4,cx-16,50,2);p.line(cx-33,4,cx-15,50,2);for(let s=0;s<24;s++){if(s%4===1)continue;const x=cx-33+s*.4,y=5+s;p.line(x,y,x-4+s*.05,y+2,2);}
+  // the head: an eight-point asterisk
+  for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,r=i%2?12:16;for(let s=0;s<=r;s++){const rr=3-2*s/r;p.ell(cx+Math.cos(a)*s,16+fl+Math.sin(a)*s,rr,rr,2);}}
+  p.ell(cx,16+fl,7.5,7.5,2);
+  p.outline(1);
+  // three eyes (black eyes with white pupils), writing on the robe, a star on the chest
+  p.ell(cx,16+fl,5,4,1);p.rect(cx-1+[0,1,0,-1][f],15+fl,2,2,2);
+  for(const sx of[-1,1]){const ex=cx+sx*7,ey=7+fl;p.ell(ex,ey,1.8,1.5,1);}
+  for(let y=44;y<67;y+=3){const half=11+Math.round((y-32)*16/39);let x=cx-half+3,k=y*3+f;while(x<cx+half-3){const len=2+((k*5)%4);for(let j=0;j<len&&x+j<cx+half-3;j++)if(p.get(x+j,y)===1)p.px(x+j,y,2);x+=len+2;k++;}}
+  for(let i=0;i<3;i++){const a=rot*2+i*Math.PI/3;p.line(cx-Math.cos(a)*4,38+fl-Math.sin(a)*4,cx+Math.cos(a)*4,38+fl+Math.sin(a)*4,2);}}
+const astN=pixelBoss(astBuild,BW(),{w:72,h:68,scale:3,dy:-6});
+const astF=pixelBoss(astBuildFinal,BW(),{w:88,h:72,scale:3,dy:-4,fps:7});
+function astPages(x,y,t,front){for(let i=0;i<3;i++){const a=t*.7+i*2.094,s=Math.sin(a);if((s>0)!==front)continue;const px=x+Math.cos(a)*122,py=y+34+s*24-Math.sin(t*2+i)*6,sc=.8+s*.25;
+  g.save();g.translate(px,py);g.rotate(Math.sin(t*1.3+i)*.4);g.scale(sc,sc);g.fillStyle=front?'#ffffff':'#7a7a7a';g.fillRect(-9,-11,18,22);g.fillStyle=front?'#555':'#3a3a3a';for(let l=0;l<4;l++)g.fillRect(-6,-7+l*4,(l*5+i*3)%7+5,2);g.restore();}}
+const AST_HALO='THE END * NO MORE WORDS * ';
+function astHalo(x,y,t,front){const n=AST_HALO.length;for(let i=0;i<n;i++){const ch=AST_HALO[i];if(ch===' ')continue;const a=t*1.1+i/n*Math.PI*2,s=Math.sin(a);if((s>0)!==front)continue;
+  pxTextP(ch,Math.round(x+Math.cos(a)*150-4),Math.round(y-50+s*30),2,front?'#ffffff':'#5a5a5a');}}
+function astArt(x,y,t,ph,sh){const A=mode==='battle'&&B.id===SECRET_ID?B.ast:null;
+  if(A&&A.form){if(!(B.tired&&Math.random()<.12)){astHalo(x,y,t,false);astF(x,y,t,1,sh);if(Math.random()<.06){const y0=R(20,200);g.save();g.beginPath();g.rect(0,y0,W,R(6,20));g.clip();astF(x+R(-14,14),y,t,1,0);g.restore();}astHalo(x,y,t,true);return;}}
+  astPages(x,y,t,false);astN(x,y,t,ph,sh);astPages(x,y,t,true);}
+ncB_ast.art=astArt;
+// ---- music: a music-box recap theme and the FINAL DRAFT theme (both original)
+(()=>{const mk=(bpm,voices)=>{for(const v of voices)v.seq=v.notes.split(/\s+/).map(s=>s==='-'?null:v.drum?s:midi(s));return{bpm,voices};};
+ const R16=a=>a.join(' ');
+ // recap: C - Am - F - G, a music box remembering things
+ const RB=[['E5 - - - G5 - - - C6 - - - G5 - - -',['C4','E4','G4','C5'],'C2'],['E5 - - - A5 - - - C6 - - - B5 - A5 -',['A3','C4','E4','A4'],'A1'],['F5 - - - A5 - - - C6 - - - A5 - - -',['F3','A3','C4','F4'],'F1'],['D5 - - - G5 - - - B5 - - - D6 - - -',['G3','B3','D4','G4'],'G1'],
+   ['E6 - - - D6 - C6 - G5 - - - C6 - - -',['C4','E4','G4','C5'],'C2'],['C6 - - - B5 - A5 - E5 - - - A5 - - -',['A3','C4','E4','A4'],'A1'],['A5 - - - G5 - F5 - C5 - - - F5 - - -',['F3','A3','C4','F4'],'F1'],['G5 - - - F5 - D5 - B4 - - - - - - -',['G3','B3','D4','G4'],'G1']];
+ TRACKS.ast_recap=mk(92,[{wave:'triangle',vol:.03,len:3,notes:R16(RB.map(b=>b[0]))},
+   {wave:'sine',vol:.016,len:1.6,notes:R16(RB.map(b=>[0,'-',1,'-',2,'-',3,'-',2,'-',1,'-',2,'-',3,'-'].map(i=>i==='-'?'-':b[1][i]).join(' ')))},
+   {wave:'triangle',vol:.02,len:7,notes:R16(RB.map(b=>[b[2],'-','-','-','-','-','-','-',b[2],'-','-','-','-','-','-','-'].join(' ')))}]);
+ // FINAL DRAFT: G minor, 184 bpm, a typewriter of hi-hats under a driving lead
+ const FB=[['G5 - D5 G5 - A#5 - A5 G5 - D5 - F5 G5 - -',['G3','A#3','D4','G4'],['G1','G2']],['G5 - D#5 G5 - A#5 - C6 A#5 - G5 - D#5 G5 - -',['D#3','G3','A#3','D#4'],['D#1','D#2']],
+   ['F5 - D5 F5 - A#5 - D6 C6 - A#5 - A5 A#5 - -',['A#3','D4','F4','A#4'],['A#1','A#2']],['A5 - F5 A5 - C6 - D6 C6 A#5 A5 G5 F5 - A5 -',['F3','A3','C4','F4'],['F1','F2']],
+   ['D6 - A#5 D6 - G6 - F6 D6 - A#5 - C6 D6 - -',['G3','A#3','D4','G4'],['G1','G2']],['D#6 - A#5 D#6 - G6 - F6 D#6 - D6 - C6 A#5 - -',['D#3','G3','A#3','D#4'],['D#1','D#2']],
+   ['C6 D6 D#6 - G6 - D#6 C6 G5 - C6 - D#6 - G6 -',['C4','D#4','G4','C5'],['C2','C3']],['F#6 - D6 A5 - F#5 - A5 D6 - F#6 - A6 - - -',['D4','F#4','A4','D5'],['D2','D3']]];
+ const down=n=>{const m=/^([A-G]#?)(\d)$/.exec(n);return m?m[1]+(+m[2]-1):n;};const lead=R16(FB.map(b=>b[0]));
+ const gA='k h h h s h h k k h h h s h h h',fill='k h s h s h s s k s s s s s s s';
+ TRACKS.ast_final=mk(184,[{wave:'square',vol:.021,len:.8,notes:lead},{wave:'sawtooth',vol:.011,len:.8,notes:lead.split(' ').map(t=>t==='-'?'-':down(t)).join(' ')},
+   {wave:'sawtooth',vol:.026,len:.6,notes:R16(FB.map(([,,[a,b]])=>[a,'-',b,a,'-',b,a,'-',a,'-',b,a,'-',b,a,b].join(' ')))},
+   {wave:'square',vol:.008,len:.5,notes:R16(FB.map(([,c])=>[0,1,2,3,2,1,0,1,2,3,2,1,0,1,2,3].map(i=>c[i]).join(' ')))},
+   {drum:1,notes:R16([gA,gA,gA,gA,gA,gA,gA,fill])}]);})();
+
+// =====================================================================================
+// THE ROAD TO PALEHEART. Three new earned souls, five new recipes, and the best soul in the game.
+//   Genocide (Genocide trophy) + True Pacifist (True Pacifist trophy) = HOPES
+//   Godheart + Support (beat ASTERISK) = DREAMS
+//   Hopes + Dreams = HOPES & DREAMS
+//   Legend + Legend's Crown (LEGEND in ranked) = THE LEGENDARY HERO
+//   The Legendary Hero + Hopes & Dreams = PALEHEART
+// =====================================================================================
+const PALE_SOULS=[{id:'sl_geno',name:'Genocide',r:'reward',how:'Get the Genocide trophy.'},{id:'sl_pac',name:'True Pacifist',r:'reward',how:'Get the True Pacifist trophy.'},
+  {id:'sl_support',name:'Support',r:'reward',how:'Beat ASTERISK while your friends cheer you on.'}];
+for(const s of PALE_SOULS){if(!SKIN_BY[s.id]){SKINS.push(s);SKIN_BY[s.id]=s;}}
+FUSIONS.push({id:'hopes',name:'Hopes',a:'sl_geno',b:'sl_pac',cost:20000,hint:'The worst of you and the best of you.'},
+  {id:'dreams',name:'Dreams',a:'godheart',b:'sl_support',cost:40000,hint:'The highest thing, held up by friends.'},
+  {id:'hopesdreams',name:'Hopes & Dreams',a:'hopes',b:'dreams',cost:75000,hint:'Two halves of one heart.'},
+  {id:'legendhero',name:'The Legendary Hero',a:'legend',b:'rk_legend',cost:75000,hint:'Every trophy, and the top of the ladder.'},
+  {id:'paleheart',name:'PALEHEART',a:'legendhero',b:'hopesdreams',cost:150000,hint:'The heart the game is named after.'});
+for(const f of FUSIONS.slice(-5)){f.r='fusion';SKIN_BY[f.id]=f;}
+ACH.find(a=>a.id==='genocide').r='sl_geno';ACH.find(a=>a.id==='truepac').r='sl_pac';
+Object.assign(DEATH_STYLE,{sl_geno:'implode',sl_pac:'ascend',sl_support:'ascend',hopes:'nova',dreams:'nova',hopesdreams:'nova',legendhero:'nova',paleheart:'nova'});
+// trophies you already had still give their souls
+(function paleRetro(){try{fixWallet();for(const[a,s]of[['genocide','sl_geno'],['truepac','sl_pac']])if(wallet.ach[a]&&!wallet.skins.includes(s))wallet.skins.push(s);saveWallet();}catch(e){}})();
+// beat ASTERISK, get SUPPORT
+const _paleWin=winWith;winWith=function(ending){const was=B.id===SECRET_ID&&!wallet.skins.includes('sl_support');const r=_paleWin(ending);
+  if(was&&mode==='win'){wallet.skins.push('sl_support');saveWallet();B.newSoul='Support';B.newSoulId='sl_support';}return r;};
+const _paleNew=newFight;newFight=function(id,ph){B.newSoulId=null;return _paleNew(id,ph);};
+// ---- how they look
+const heartAt=(x,y,s,fill,line,lw)=>{heartPath(x,y,s);if(fill){g.fillStyle=fill;g.fill();}if(line){g.strokeStyle=line;g.lineWidth=Math.max(1,s/(lw||8));heartPath(x,y,s);g.stroke();}};
+function paleRays(x,y,s,n,col,len,sp){g.save();g.translate(x,y);g.rotate(T*sp);for(let i=0;i<n;i++){g.rotate(Math.PI*2/n);g.fillStyle=col;g.beginPath();g.moveTo(-s*.12,0);g.lineTo(0,-s*len);g.lineTo(s*.12,0);g.fill();}g.restore();}
+function halfHeart(x,y,s,left,fill){g.save();g.beginPath();g.rect(left?x-s*2:x,y-s*2,s*2,s*4);g.clip();heartAt(x,y,s,fill);g.restore();}
+Object.assign(CEL,{
+ sl_geno:(x,y,s)=>{heartAt(x,y,s,'#120206','#ff1a2a',7);g.strokeStyle='#ff1a2a';g.lineWidth=Math.max(1,s/9);g.beginPath();g.moveTo(x+s*.1,y-s*.45);g.lineTo(x-s*.15,y-s*.05);g.lineTo(x+s*.12,y+s*.25);g.lineTo(x-s*.05,y+s*.6);g.stroke();
+   for(let i=0;i<4;i++){const k=((T*.7+i/4)%1);g.fillStyle=`rgba(160,160,160,${1-k})`;g.fillRect(x+(i-1.5)*s*.4,y+s*.7+k*s*1.1,Math.max(1,s/8),Math.max(1,s/8));}},
+ sl_pac:(x,y,s)=>{g.fillStyle=`rgba(255,226,122,${.18+.1*Math.sin(T*2)})`;heartPath(x,y,s*1.4);g.fill();heartAt(x,y,s,'#fffdf2','#ffd34d',7);
+   g.strokeStyle='#ffd34d';g.lineWidth=Math.max(1,s/10);g.beginPath();g.ellipse(x,y-s*1.05,s*.55,s*.16,0,0,7);g.stroke();},
+ sl_support:(x,y,s)=>{heartAt(x,y,s,'#5ad8ff','#e8fbff',8);g.fillStyle='#ffffff';g.fillRect(x-s*.08,y-s*.42,s*.16,s*.56);g.fillRect(x-s*.28,y-s*.22,s*.56,s*.16);
+   for(let i=0;i<2;i++){const a=T*2+i*Math.PI,hx=x+Math.cos(a)*s*1.25,hy=y+Math.sin(a)*s*.5;heartAt(hx,hy,s*.32,i?'#ffd34d':'#ff7ab0');}},
+ hopes:(x,y,s)=>{g.fillStyle=`rgba(255,255,255,${.12+.08*Math.sin(T*3)})`;heartPath(x,y,s*1.35);g.fill();halfHeart(x,y,s,true,'#140208');halfHeart(x,y,s,false,'#fffbe8');
+   heartAt(x,y,s,null,'#ffd34d',7);g.strokeStyle='#ff1a2a';g.lineWidth=Math.max(1,s/9);g.beginPath();g.moveTo(x,y-s*.5);g.lineTo(x,y+s*.9);g.stroke();},
+ dreams:(x,y,s)=>{paleRays(x,y,s,8,'rgba(150,170,255,.25)',2,.3);heartAt(x,y,s,'#141a4a','#c8d0ff',7);
+   for(let i=0;i<5;i++){const tw=.5+.5*Math.sin(T*4+i*1.7),px=x+[-.45,.3,-.1,.5,-.55][i]*s,py=y+[-.3,-.45,.1,.2,.25][i]*s;g.fillStyle=`rgba(255,255,255,${.4+.6*tw})`;g.fillRect(px,py,Math.max(1,s/7),Math.max(1,s/7));}
+   g.fillStyle='#fff3c0';g.beginPath();g.arc(x+Math.cos(T)*s*1.4,y-s*.2+Math.sin(T)*s*.6,s*.2,0,7);g.fill();},
+ hopesdreams:(x,y,s)=>{paleRays(x,y,s,12,`hsla(${(T*90)%360},100%,75%,.28)`,2.3,.4);halfHeart(x,y,s,true,'#141a4a');halfHeart(x,y,s,false,'#fffbe8');
+   for(let i=0;i<3;i++){g.fillStyle='#ffffff';g.fillRect(x-s*(.25+i*.18),y-s*(.3-i*.25),Math.max(1,s/8),Math.max(1,s/8));}heartAt(x,y,s,null,`hsl(${(T*90)%360},100%,72%)`,6);},
+ legendhero:(x,y,s)=>{g.save();g.translate(x,y);g.rotate(-.75);g.fillStyle='#e8e8f0';g.fillRect(-s*.1,-s*1.9,s*.2,s*2.3);g.fillStyle='#ffd34d';g.fillRect(-s*.42,s*.35,s*.84,s*.16);g.fillRect(-s*.08,s*.5,s*.16,s*.45);g.restore();
+   heartAt(x,y,s,'#e0203a','#ffd34d',7);g.fillStyle='#ffd34d';const cy=y-s*.95;g.beginPath();g.moveTo(x-s*.5,cy+s*.3);g.lineTo(x-s*.5,cy-s*.1);g.lineTo(x-s*.25,cy+s*.1);g.lineTo(x,cy-s*.3);g.lineTo(x+s*.25,cy+s*.1);g.lineTo(x+s*.5,cy-s*.1);g.lineTo(x+s*.5,cy+s*.3);g.fill();},
+ paleheart:(x,y,s)=>{const pu=1+Math.sin(T*2.5)*.05;paleRays(x,y,s,16,'rgba(235,240,255,.22)',2.6,.25);paleRays(x,y,s,8,'rgba(255,255,255,.35)',1.9,-.45);
+   g.strokeStyle=`rgba(255,255,255,${.5+.3*Math.sin(T*3)})`;g.lineWidth=Math.max(1,s/12);g.beginPath();g.ellipse(x,y-s*1.15,s*.6,s*.17,0,0,7);g.stroke();
+   heartAt(x,y,s*pu,'#f4f6ff','#ffffff',6);const gr=g.createLinearGradient(x-s,y-s,x+s,y+s);gr.addColorStop(0,'rgba(255,180,220,.35)');gr.addColorStop(.5,'rgba(180,230,255,.35)');gr.addColorStop(1,'rgba(255,240,180,.35)');
+   g.fillStyle=gr;heartPath(x,y,s*pu*.82);g.fill();for(let i=0;i<4;i++){const a=T*1.4+i*Math.PI/2;heartAt(x+Math.cos(a)*s*1.55,y+Math.sin(a)*s*.75,s*.22,'#ffffff');}}});
+// PALEHEART's attack: a pale beam, rings of little white hearts
+SKIN_ATK.paleheart=(t)=>{const cx=320,cy=118,k=Math.min(1,t/.2);g.globalAlpha=Math.max(0,1-Math.max(0,t-.55)*2);g.fillStyle='#eef2ff';const w=Math.round(12+70*k);g.fillRect(cx-w/2,0,w,cy+44);g.fillStyle='#ffffff';g.fillRect(cx-w/5,0,w*.4,cy+44);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+t*2.5,r=30+t*190;heartAt(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,6,'#ffffff');}g.globalAlpha=1;};
+SKIN_ATK.legendhero=SKIN_ATK.legendhero||((t)=>{if(typeof exKnifeArc==='function')exKnifeArc(t,'#ffd34d');});
+
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
