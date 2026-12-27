@@ -9233,6 +9233,182 @@ drawAch=function(){g.fillStyle='#0a0814';g.fillRect(0,0,W,H);const n=ACH.length,
 // ---- Support for everyone who already beat ASTERISK before the soul existed; The Architect trophy says so
 {const a=ACH.find(a=>a.id==='origin');if(a)a.d='Find and beat the secret boss, ASTERISK. Souls: ORIGIN, and SUPPORT for the win itself.';
  try{fixWallet();if(wonAny(SECRET_ID)&&!wallet.skins.includes('sl_support')){wallet.skins.push('sl_support');saveWallet();}}catch(_){}}
+// =====================================================================================
+// BOSS MAKER v2 (Ibrahim: "the boss maker sucks"): draw your own boss, watch attacks before you pick
+// them, every attack in the game, an on-screen keyboard and tap controls for phones.
+// =====================================================================================
+const MKD=32;// drawing grid size
+// every attack the cast uses, after the 22 named ones (old saves and codes keep their numbers)
+(function(){const have=new Set(MK_ATTACKS.map(a=>a[0])),skip=/^(tut_|__|vs\d?_end|nm_last|nm_open|nm_modes|vs_lesson|vs3_gauntlet|ncB_as_recap|ncB_as_epilogue|finale$|grandfinale|finalact|symphony|cataclysm|genesis|maelstrom|thousandcuts|queensdance)/;
+  const who=[...ORDER,SECRET_ID,'vesper',...MONSTERS].filter((b,i,a)=>BOSSES[b]&&a.indexOf(b)===i&&b!=='custom'&&b!=='tutor');
+  for(const id of who){const b=BOSSES[id],seen=[];for(const p of[1,2,3])for(const nm of(b.pool&&b.pool[p])||[])if(!seen.includes(nm))seen.push(nm);
+    seen.forEach((nm,i)=>{if(have.has(nm)||!ATTACKS[nm]||skip.test(nm)||nm===b.finaleAtk)return;have.add(nm);MK_ATTACKS.push([nm,`${b.name} ${i+1}`]);});}})();
+function mkCfg2(){const c=mkCfg();if(c.look==null)c.look=0;return c;}
+const MK2={sel:0,kb:null,draw:null,prev:null,prevKey:'',artKey:'',art:null};
+// ---------- your drawing -> a real boss sprite (same 1-bit look as everyone else)
+function mkHasDrawing(){const c=mkCfg();return!!(c.px&&/[124]/.test(c.px));}
+function mkDrawArt(){const c=mkCfg();if(!c.px)return null;if(MK2.artKey===c.px&&MK2.art)return MK2.art;const px=c.px;
+  MK2.art=pixelBoss((p,f,ph)=>{const dy=f===1||f===2?0:0;for(let y=0;y<MKD;y++)for(let x=0;x<MKD;x++){const v=+px[y*MKD+x];if(v)p.px(x,y+dy,v);}},BW(),{w:MKD,h:MKD,scale:4.5});MK2.artKey=px;return MK2.art;}
+function mkLookName(){const c=mkCfg2(),looks=MK_LOOKS();if(c.look===-1)return'MY DRAWING';return BOSSES[looks[((c.look%looks.length)+looks.length)%looks.length]].name;}
+function mkLookArt(){const c=mkCfg2(),looks=MK_LOOKS();if(c.look===-1&&mkHasDrawing())return mkDrawArt();return BOSSES[looks[((Math.max(0,c.look)%looks.length)+looks.length)%looks.length]].art;}
+const _mkBuild1=mkBuild;mkBuild=function(){const c=mkCfg2(),keep=c.look;if(c.look===-1)c.look=0;try{_mkBuild1();}finally{c.look=keep;}if(keep===-1&&mkHasDrawing())BOSSES.custom.art=mkDrawArt();};
+// ---------- share codes v2: two digits per attack (there are more than 36 now); old codes still load
+mkEncode=function(){const c=mkCfg2(),looks=MK_LOOKS(),li=c.look<0?0:c.look%looks.length,two=v=>[Math.floor(v/36),v%36];
+  const dig=[...two(li),c.style,c.hp,c.speed,...c.atks.flatMap(a=>two(a%MK_ATTACKS.length))];const chk=dig.reduce((s,d,i)=>s+d*(i+1),0)%36;
+  return (c.name||'BOSS').replace(/ /g,'_')+'-'+dig.map(d=>B36[d]).join('')+B36[chk];};
+const _mkDecode1=mkDecode;mkDecode=function(code){const s=String(code||'').toUpperCase().replace(/[^A-Z0-9_\-]/g,''),m=/^([A-Z_]{1,10})-([0-9A-Z]{14})$/.exec(s);if(!m)return _mkDecode1(code);
+  const dig=[...m[2]].map(ch=>B36.indexOf(ch)),chk=dig.pop();if(dig.reduce((t,d,i)=>t+d*(i+1),0)%36!==chk)return null;
+  const look=dig[0]*36+dig[1],atks=[0,1,2,3].map(i=>dig[5+i*2]*36+dig[6+i*2]);if(look>=MK_LOOKS().length||dig[2]>=MK_STYLES.length||dig[3]>10||dig[4]>=MK_SPEEDS.length||atks.some(a=>a>=MK_ATTACKS.length))return null;
+  return{name:m[1].replace(/_/g,' ').trim()||'BOSS',look,style:dig[2],hp:dig[3],speed:dig[4],atks};};
+// ---------- rows
+const MK2_ROWS=['NAME','LOOK','DRAW MY BOSS','STYLE','HP','SPEED','ATTACK 1','ATTACK 2','ATTACK 3','ATTACK 4','SHARE CODE','LOAD CODE','FIGHT!','BACK'];
+function mk2Val(r){const c=mkCfg2();if(r===0)return c.name||'???';if(r===1)return mkLookName();if(r===2)return mkHasDrawing()?'EDIT >':'START >';if(r===3)return MK_STYLES[c.style].n;if(r===4)return String(500+c.hp*250);if(r===5)return MK_SPEEDS[c.speed][0];
+  if(r>=6&&r<=9)return MK_ATTACKS[c.atks[r-6]%MK_ATTACKS.length][1];return'';}
+function mk2Change(r,d){const c=mkCfg2(),looks=MK_LOOKS(),wrap=(v,n)=>((v%n)+n)%n;
+  if(r===0)c.name=MK_NAMES[wrap(MK_NAMES.indexOf(c.name)+d,MK_NAMES.length)];
+  if(r===1){const lo=mkHasDrawing()?-1:0,n=looks.length-lo;c.look=wrap(c.look-lo+d,n)+lo;}
+  if(r===3)c.style=wrap(c.style+d,MK_STYLES.length);if(r===4)c.hp=Math.max(0,Math.min(10,c.hp+d));if(r===5)c.speed=wrap(c.speed+d,MK_SPEEDS.length);
+  if(r>=6&&r<=9)c.atks[r-6]=wrap(c.atks[r-6]+d,MK_ATTACKS.length);saveWallet();SFX.move();}
+function mk2Activate(s){const c=mkCfg2();
+  if(s===0){mkKb('name');}else if(s===2){mkDrawOpen();}
+  else if(s===10){MK.mode='share';MK.code=mkEncode();SFX.select();try{navigator.clipboard&&navigator.clipboard.writeText(MK.code).then(()=>mkSay('Code copied! Paste it to a friend.'),()=>{});}catch(e){}}
+  else if(s===11){mkKb('code');}
+  else if(s===12){SFX.select();mkPrevStop();mkBuild();RUN.rush=null;RUN.endless=null;RUN.hard=false;RUN.daily=null;startBoss('custom');}
+  else if(s===13){SFX.back();mkPrevStop();mode='title';}else mk2Change(s,1);}
+// ---------- on-screen keyboard (works with arrows+Z, taps, or a real keyboard)
+const KB_ROWS=['ABCDEFGHIJ','KLMNOPQRST','UVWXYZ-_ .','0123456789'];
+function mkKb(kind){const c=mkCfg2();MK2.kb={kind,buf:kind==='name'?(c.name||''):'',r:0,c:0,max:kind==='name'?10:24};SFX.select();}
+function kbKeys(kind){return KB_ROWS.map(r=>[...r].filter(ch=>kind==='name'?/[A-Z ]/.test(ch):/[A-Z0-9\-_]/.test(ch))).filter(r=>r.length);}
+function kbType(ch){const k=MK2.kb;if(k.buf.length<k.max)k.buf+=ch;SFX.blip&&SFX.blip();}
+function kbDone(){const k=MK2.kb,c=mkCfg2();if(k.kind==='name'){c.name=k.buf.trim()||'BOSS';saveWallet();MK2.kb=null;SFX.select();return;}
+  const d=mkDecode(k.buf);if(d){wallet.maker=Object.assign({},d,{px:c.px});saveWallet();MK2.kb=null;SFX.spare();mkSay('Loaded '+d.name+'! Press FIGHT! to battle it.');}else{SFX.fail();mkSay('That code doesn\'t work. Check it and try again.');}}
+function kbPaste(){try{navigator.clipboard.readText().then(t=>{if(MK2.kb){MK2.kb.buf=String(t).toUpperCase().replace(/[^A-Z0-9_\-]/g,'').slice(0,MK2.kb.max);}},()=>mkSay('Paste is blocked here. Type the code instead.'));}catch(e){mkSay('Paste is blocked here. Type the code instead.');}}
+function kbLayout(){const k=MK2.kb,keys=kbKeys(k.kind),out=[];const kw=44,kh=34,gap=4;keys.forEach((row,ri)=>{const tw=row.length*(kw+gap)-gap,x0=Math.round(W/2-tw/2);row.forEach((ch,ci)=>out.push({x:x0+ci*(kw+gap),y:214+ri*(kh+gap),w:kw,h:kh,ch,r:ri,c:ci}));});
+  const sp=[['DEL',96],['PASTE',k.kind==='code'?110:0],['DONE',110]].filter(s=>s[1]),tw=sp.reduce((s,a)=>s+a[1]+6,-6);let x=Math.round(W/2-tw/2);sp.forEach(([n,w],ci)=>{out.push({x,y:214+keys.length*(kh+gap)+4,w,h:kh,ch:n,r:keys.length,c:ci});x+=w+6;});return out;}
+function updKb(){const k=MK2.kb;
+  const L=kbLayout(),rows=[...new Set(L.map(o=>o.r))];
+  if(upP()){k.r=(k.r+rows.length-1)%rows.length;SFX.move();}if(downP()){k.r=(k.r+1)%rows.length;SFX.move();}
+  const inRow=L.filter(o=>o.r===k.r);k.c=Math.min(k.c,inRow.length-1);if(leftP()){k.c=(k.c+inRow.length-1)%inRow.length;SFX.move();}if(rightP()){k.c=(k.c+1)%inRow.length;SFX.move();}
+  if(back()){if(k.buf.length)k.buf=k.buf.slice(0,-1);else{MK2.kb=null;SFX.back();}return;}
+  if(ok())kbPress(inRow[k.c]);}
+function kbPress(o){if(!o)return;if(o.ch==='DEL')MK2.kb.buf=MK2.kb.buf.slice(0,-1);else if(o.ch==='DONE')kbDone();else if(o.ch==='PASTE')kbPaste();else kbType(o.ch);}
+function drawKb(){const k=MK2.kb;g.fillStyle='rgba(0,0,0,.82)';g.fillRect(0,0,W,H);mkBox(40,110,560,330,'#fff');
+  const t=k.kind==='name'?'NAME YOUR BOSS':'TYPE OR PASTE A BOSS CODE';pxTextP(t,Math.round(W/2-pxWidthP(t,2)/2),124,2,'#bdbdbd');
+  mkBox(70,150,500,44,'#8c8c8c');const b=k.buf+(Math.floor(T*3)%2?'_':' ');const sc=pxWidthP(b,3)>470?2:3;pxTextP(b,Math.round(W/2-pxWidthP(b,sc)/2),sc===3?160:165,sc,'#ffffff');
+  for(const o of kbLayout()){const on=o.r===k.r&&o.c===Math.min(k.c,kbLayout().filter(q=>q.r===k.r).length-1);mkBox(o.x,o.y,o.w,o.h,on?'#fff':'#6a6a6a');if(on){g.fillStyle='#fff';g.fillRect(o.x+3,o.y+3,o.w-6,o.h-6);}
+    const lab=o.ch===' '?'SPC':o.ch;const s=lab.length>1?1:2;pxTextP(lab,Math.round(o.x+o.w/2-pxWidthP(lab,s)/2),Math.round(o.y+o.h/2-(s===2?7:4)),s,on?'#000':'#fff');}
+  const h=k.kind==='name'?'Tap letters, or type.  X: delete  ·  ENTER: done':'Looks like NAME-0B2A1C3F4K...  ·  ENTER: load  ·  ESC: cancel';pxTextP(h,Math.round(W/2-pxWidthP(h,1)/2),424,1,'#8c8c8c');}
+// a real keyboard types straight in (so Z and X are letters here, not confirm/back)
+addEventListener('keydown',e=>{if(mode!=='maker'||!MK2.kb)return;const k=MK2.kb,key=e.key;let used=true;
+  if(key==='Enter')kbDone();else if(key==='Escape'){MK2.kb=null;SFX.back();}else if(key==='Backspace')k.buf=k.buf.slice(0,-1);
+  else if(key.length===1&&(k.kind==='name'?/[a-z ]/i:/[a-z0-9\-_]/i).test(key))kbType(key.toUpperCase());else used=false;
+  if(used){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('paste',e=>{if(mode==='maker'&&MK2.kb&&MK2.kb.kind==='code'){MK2.kb.buf=((e.clipboardData&&e.clipboardData.getData('text'))||'').toUpperCase().replace(/[^A-Z0-9_\-]/g,'').slice(0,24);e.preventDefault();}});
+// ---------- live attack preview in the left panel
+const MK_PV={x:30,y:104,w:256,h:196};
+function mkPrevStart(nm){const T0=ATTACKS[nm];if(!T0)return;const A=Object.assign({name:nm},T0);A.lvl=1;
+  const w=Math.min(A.w||240,MK_PV.w-8),h=Math.min(A.h||180,MK_PV.h-8);box.x=box.tx=MK_PV.x+MK_PV.w/2-w/2;box.y=box.ty=MK_PV.y+MK_PV.h/2-h/2;box.w=box.tw=w;box.h=box.th=h;
+  bullets=[];MK2.prev={A,t:0,bad:false,nm};const sv=mkSwap();try{if(A.start)A.start(A);}catch(e){MK2.prev.bad=true;}finally{mkUnswap(sv);}}
+function mkSwap(){const sv={st:B.state,atk:B.atk,sx:soul.x,sy:soul.y,inv:soul.inv,heavy:soul.heavy};B.state='attack';B.atk=MK2.prev&&MK2.prev.A;soul.x=box.x+box.w/2;soul.y=box.y+box.h/2;soul.inv=99;soul.heavy=false;return sv;}
+function mkUnswap(sv){B.state=sv.st;B.atk=sv.atk;soul.x=sv.sx;soul.y=sv.sy;soul.inv=sv.inv;soul.heavy=sv.heavy;}
+function mkPrevStep(dt){const p=MK2.prev;if(!p||p.bad)return;p.t+=dt;const A=p.A;const sv=mkSwap();
+  try{box.x=box.tx;box.y=box.ty;box.w=box.tw;box.h=box.th;if(p.t>.3&&p.t<A.dur)A.tick(A,dt,p.t,1);updBullets(dt);}catch(e){p.bad=true;bullets=[];}finally{mkUnswap(sv);}
+  if(p.t>(A.dur||7)+.8)mkPrevStart(p.nm);}
+function mkPrevStop(){MK2.prev=null;MK2.prevKey='';bullets=[];}
+function drawPrev(){const p=MK2.prev;g.save();g.beginPath();g.rect(23,63,270,262);g.clip();
+  if(!p||p.bad){const t='NO PREVIEW';pxTextP(t,Math.round(158-pxWidthP(t,2)/2),190,2,'#6a6a6a');g.restore();return;}
+  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(box.x,box.y,box.w,box.h);g.save();g.beginPath();g.rect(box.x,box.y,box.w,box.h);g.clip();try{drawBullets();if(p.A.draw)p.A.draw(p.A);}catch(e){}g.restore();
+  onColor(()=>{g.fillStyle='#ff2a4a';heartPath(box.x+box.w/2,box.y+box.h/2+2,7);g.fill();});g.restore();
+  const l='LIVE PREVIEW';pxTextP(l,Math.round(158-pxWidthP(l,1)/2),74,1,'#8c8c8c');}
+// ---------- the drawing editor
+const MKT=['BLACK','WHITE','GREY','ERASE','FILL: OFF','MIRROR: ON','UNDO','CLEAR','DONE'];
+function mkDrawOpen(){const c=mkCfg2();if(!c.px||c.px.length!==MKD*MKD)c.px=mkStarter();MK2.draw={cx:16,cy:12,col:1,fill:false,mirror:true,focus:'grid',tool:0,undo:[],rep:0,stroke:false,dirty:false};SFX.select();}
+function mkStarter(){let s='';for(let y=0;y<MKD;y++)for(let x=0;x<MKD;x++){const dx=(x-15.5)/11,dy=(y-15)/12;let v=0;
+  if(dx*dx+dy*dy<1&&y<27)v=2;if(y>=22&&y<28&&Math.abs(x-15.5)<11){const wv=(Math.floor((x+4)/4))%2;if(y>=26-wv*2)v=0;else if(dx*dx+((y-15)/12)**2<1.3)v=2;}
+  if((x===11||x===12||x===19||x===20)&&(y>=11&&y<=14))v=1;if(y===19&&x>=13&&x<=18)v=1;s+=v;}return s;}
+function mkSetPx(x,y,v){const c=mkCfg2();if(x<0||y<0||x>=MKD||y>=MKD)return;const a=c.px.split('');a[y*MKD+x]=String(v);if(MK2.draw.mirror)a[y*MKD+(MKD-1-x)]=String(v);c.px=a.join('');MK2.draw.dirty=true;}
+function mkFill(x,y,v){const c=mkCfg2(),a=c.px.split(''),from=a[y*MKD+x],to=String(v);if(from===to)return;const st=[[x,y]];
+  while(st.length){const[px,py]=st.pop();if(px<0||py<0||px>=MKD||py>=MKD||a[py*MKD+px]!==from)continue;a[py*MKD+px]=to;st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);}
+  c.px=a.join('');MK2.draw.dirty=true;if(MK2.draw.mirror&&!mkFill.inner&&x!==MKD-1-x){mkFill.inner=true;try{mkFill(MKD-1-x,y,v);}finally{mkFill.inner=false;}}}
+function mkPush(){const d=MK2.draw;d.undo.push(mkCfg2().px);if(d.undo.length>40)d.undo.shift();}
+function mkPaintAt(x,y){const d=MK2.draw;const v=d.col===3?0:[1,2,4][d.col];if(d.fill){mkFill(x,y,v);}else mkSetPx(x,y,v);}
+function mkTool(i){const d=MK2.draw,c=mkCfg2();if(i<=3){d.col=i;d.focus='grid';}else if(i===4)d.fill=!d.fill;else if(i===5)d.mirror=!d.mirror;
+  else if(i===6){if(d.undo.length){c.px=d.undo.pop();}else SFX.fail();}else if(i===7){mkPush();c.px='0'.repeat(MKD*MKD);}
+  else if(i===8){saveWallet();if(mkHasDrawing()){c.look=-1;mkSay('Your drawing is your boss\'s LOOK now.');}MK2.draw=null;SFX.select();return;}saveWallet();SFX.select();}
+function mkToolName(i){const d=MK2.draw;if(i===4)return'FILL: '+(d.fill?'ON':'OFF');if(i===5)return'MIRROR: '+(d.mirror?'ON':'OFF');return MKT[i];}
+const MKG={x:16,y:58,cs:11};
+function updDraw(dt){const d=MK2.draw;
+  if(d.focus==='grid'){const dx=held('arrowright','d')-held('arrowleft','a'),dy=held('arrowdown','s')-held('arrowup','w');
+    if(P.arrowleft||P.arrowright||P.arrowup||P.arrowdown||P.a||P.d||P.w||P.s){d.rep=-.25;d.cx=clamp(d.cx+dx,0,MKD-1);d.cy=clamp(d.cy+dy,0,MKD-1);if(K.z)mkPaintAt(d.cx,d.cy);}
+    else if(dx||dy){d.rep+=dt;if(d.rep>.06){d.rep=0;d.cx=clamp(d.cx+dx,0,MKD-1);d.cy=clamp(d.cy+dy,0,MKD-1);if(K.z&&!d.fill)mkPaintAt(d.cx,d.cy);}}
+    if(ok()){mkPush();mkPaintAt(d.cx,d.cy);SFX.blip&&SFX.blip();}if(back()){d.focus='tools';SFX.move();}}
+  else{const n=MKT.length;if(upP()){d.tool=(d.tool+n-1)%n;SFX.move();}if(downP()){d.tool=(d.tool+1)%n;SFX.move();}if(ok())mkTool(d.tool);if(back()||leftP()){d.focus='grid';SFX.move();}}
+  if(d.dirty&&!K.z&&!MK2.ptr){d.dirty=false;saveWallet();}}
+function drawDraw(){const d=MK2.draw,c=mkCfg2(),px=c.px;g.fillStyle='#000';g.fillRect(0,0,W,H);
+  pxTextP('DRAW YOUR BOSS',16,16,3,'#ffffff');const gx=MKG.x,gy=MKG.y,cs=MKG.cs;
+  mkBox(gx-4,gy-4,MKD*cs+8,MKD*cs+8,d.focus==='grid'?'#fff':'#6a6a6a');
+  for(let y=0;y<MKD;y++)for(let x=0;x<MKD;x++){const v=px[y*MKD+x],X=gx+x*cs,Y=gy+y*cs;
+    if(v==='0'){g.fillStyle=(x+y)%2?'#262626':'#1c1c1c';g.fillRect(X,Y,cs,cs);}
+    else if(v==='1'){g.fillStyle='#000';g.fillRect(X,Y,cs,cs);g.fillStyle='#3a3a3a';g.fillRect(X,Y,cs,1);g.fillRect(X,Y,1,cs);}
+    else if(v==='2'){g.fillStyle='#fff';g.fillRect(X,Y,cs,cs);}
+    else{g.fillStyle='#fff';g.fillRect(X,Y,cs,cs);g.fillStyle='#000';for(let i=0;i<cs;i+=2)for(let j=(i/2)%2;j<cs;j+=2)g.fillRect(X+i,Y+j,1,1);g.fillStyle='#000';g.fillRect(X+1,Y+1,cs-2,cs-2);g.fillStyle='#fff';for(let i=1;i<cs-1;i+=2)for(let j=1+((i-1)/2)%2;j<cs-1;j+=2)g.fillRect(X+i,Y+j,1,1);}}
+  if(d.mirror){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(gx+MKD/2*cs-1,gy,2,MKD*cs);}
+  if(d.focus==='grid'){const X=gx+d.cx*cs,Y=gy+d.cy*cs,bl=Math.floor(T*4)%2;g.strokeStyle=bl?'#fff':'#ff2a4a';g.lineWidth=2;g.strokeRect(X-1,Y-1,cs+2,cs+2);}
+  // tools
+  const tx=384;MKT.forEach((_,i)=>{const y=58+i*30,on=d.focus==='tools'&&i===d.tool,cur=i<=3&&d.col===i,col=on?'#fff':cur?'#fff':'#8c8c8c';mkBox(tx,y,150,26,col);
+    if(i<=3){g.fillStyle=['#000','#fff','#8c8c8c','#1c1c1c'][i];g.fillRect(tx+7,y+6,14,14);g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(tx+7.5,y+6.5,13,13);if(i===3){g.strokeStyle='#ff2a4a';g.beginPath();g.moveTo(tx+8,y+19);g.lineTo(tx+20,y+7);g.stroke();}}
+    const nm=mkToolName(i);pxTextP(nm,tx+(i<=3?28:10),y+7,2,col);if(cur){pxTextP('<',tx+136,y+7,2,'#fff');}if(on)drawSkin(wallet.skin,tx-10,y+13,6);});
+  // 1-bit preview of how it looks in a fight
+  mkBox(548,58,80,92,'#6a6a6a');pxTextP('IN BATTLE',552,64,1,'#8c8c8c');const art=mkDrawArt();if(art){g.save();g.beginPath();g.rect(551,74,74,73);g.clip();g.translate(588,112);g.scale(.48,.48);art(0,0,T,1,0);g.restore();}
+  const hint=d.focus==='grid'?'Arrows: move · Z: paint (hold Z to draw lines) · X: tools · or draw with your finger/mouse':'Up/Down: pick a tool · Z: use · X: back to drawing';pxTextP(hint,16,MKG.y+MKD*cs+14,1,'#8c8c8c');}
+// ---------- main menu: update + draw
+updMaker=function(){const c=mkCfg2(),dt=1/60;MK.msgT=Math.max(0,MK.msgT-dt);
+  if(MK2.kb)return updKb();if(MK2.draw)return updDraw(dt);
+  if(MK.mode==='share'){if(ok()||back()){MK.mode=null;SFX.back();}return;}
+  if(back()){SFX.back();mkPrevStop();mode='title';return;}
+  const s=MK2.sel;if(upP()){MK2.sel=s<=9?(s+13)%14:s>=12?s-2:9;if(MK2.sel>13)MK2.sel=13;SFX.move();}
+  else if(downP()){MK2.sel=s<=8?s+1:s===9?10:s<=11?s+2:0;SFX.move();}
+  if(MK2.sel<=9){if(leftP())mk2Change(MK2.sel,-1);if(rightP())mk2Change(MK2.sel,1);}else if(leftP()||rightP()){MK2.sel=MK2.sel%2===0?MK2.sel+1:MK2.sel-1;SFX.move();}
+  if(ok())mk2Activate(MK2.sel);
+  // attack preview follows the selected attack row
+  const key=MK2.sel>=6&&MK2.sel<=9?MK_ATTACKS[c.atks[MK2.sel-6]%MK_ATTACKS.length][0]:'';
+  if(key!==MK2.prevKey){MK2.prevKey=key;if(key)mkPrevStart(key);else{MK2.prev=null;bullets=[];}}
+  if(MK2.prev)mkPrevStep(dt);};
+function mk2RowRect(i){if(i<=9)return{x:308,y:58+i*25,w:324,h:24};const bw=158;return{x:i%2===0?308:474,y:i<=11?318:352,w:bw,h:26};}
+drawMaker=function(){const c=mkCfg2();if(MK2.draw)return drawDraw();g.fillStyle='#000';g.fillRect(0,0,W,H);ttStars();
+  pxTextP('BOSS MAKER',24,14,4,'#ffffff');mkBox(20,60,276,334,'#fff');
+  if(MK2.prev||MK2.prevKey)drawPrev();else{const art=mkLookArt();g.save();g.beginPath();g.rect(23,63,270,262);g.clip();g.translate(158,196);g.scale(.72,.72);art(0,0,T,1,0);g.restore();}
+  const nm=c.name||'???';pxTextP(nm,Math.round(158-pxWidthP(nm,3)/2),334,3,'#ffffff');
+  const sub=MK_STYLES[c.style].n+'  ·  '+(500+c.hp*250)+' HP  ·  '+MK_SPEEDS[c.speed][0];pxTextP(sub,Math.round(158-pxWidthP(sub,1)/2),370,1,'#bdbdbd');
+  MK2_ROWS.forEach((r,i)=>{const R2=mk2RowRect(i),on=i===MK2.sel&&!MK.mode,col=on?'#ffffff':'#8c8c8c';
+    if(i>=10){mkBox(R2.x,R2.y,R2.w,R2.h,col);if(on){g.fillStyle='#fff';g.fillRect(R2.x+3,R2.y+3,R2.w-6,R2.h-6);}pxTextP(r,Math.round(R2.x+R2.w/2-pxWidthP(r,2)/2),R2.y+7,2,on?'#000':col);return;}
+    if(on){g.fillStyle='#1a1a1a';g.fillRect(R2.x,R2.y-2,R2.w,R2.h);drawSkin(wallet.skin,R2.x+8,R2.y+8,6);}
+    pxTextP(r,R2.x+20,R2.y+1,2,col);let v=mk2Val(i);const max=i>=6?150:170;while(pxWidthP(v,2)>max&&v.length>3)v=v.slice(0,-2)+'…';const vv=on&&i!==2?'< '+v+' >':v;pxTextP(vv,R2.x+R2.w-4-pxWidthP(vv,2),R2.y+1,2,col);});
+  const touch=matchMedia('(pointer:coarse)').matches;
+  const hint=MK.msgT>0?MK.msg:touch?'Tap a row to pick it · tap < or > side to change · tap again to open':'Up/Down: pick · Left/Right: change · Z: select · X: back';pxTextP(hint,20,404,1,MK.msgT>0?'#ffffff':'#8c8c8c');
+  if(MK.mode==='share'){mkBox(70,150,500,170,'#fff');g.fillStyle='#000';g.fillRect(73,153,494,164);pxTextP('YOUR BOSS CODE',Math.round(W/2-pxWidthP('YOUR BOSS CODE',2)/2),166,2,'#bdbdbd');const sc=pxWidthP(MK.code,3)>460?2:3;pxTextP(MK.code,Math.round(W/2-pxWidthP(MK.code,sc)/2),206,sc,'#ffffff');
+    const l1='Send this code to a friend. They pick LOAD CODE.',l2=c.look===-1?'(Drawings stay on this device: friends see a cast look.)':'';pxTextP(l1,Math.round(W/2-pxWidthP(l1,1)/2),258,1,'#d8d8d8');if(l2)pxTextP(l2,Math.round(W/2-pxWidthP(l2,1)/2),274,1,'#bdbdbd');pxTextP('Z / tap: done',Math.round(W/2-pxWidthP('Z / tap: done',1)/2),298,1,'#8c8c8c');}
+  if(MK2.kb)drawKb();};
+// ---------- touch and mouse: tap rows, keys and tools; draw with a finger
+function mkGamePt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+const inR=(p,o)=>p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h;
+function mkGridCell(p){const x=Math.floor((p.x-MKG.x)/MKG.cs),y=Math.floor((p.y-MKG.y)/MKG.cs);return x>=0&&y>=0&&x<MKD&&y<MKD?{x,y}:null;}
+addEventListener('pointerdown',e=>{if(mode!=='maker'||e.target!==cv)return;e.stopImmediatePropagation();e.preventDefault();audioInit();const p=mkGamePt(e);
+  if(MK2.kb){const o=kbLayout().find(o=>inR(p,o));if(o){MK2.kb.r=o.r;MK2.kb.c=o.c;kbPress(o);}else if(!inR(p,{x:40,y:110,w:560,h:330})){MK2.kb=null;SFX.back();}return;}
+  if(MK2.draw){const d=MK2.draw,cell=mkGridCell(p);if(cell){d.focus='grid';d.cx=cell.x;d.cy=cell.y;mkPush();mkPaintAt(cell.x,cell.y);MK2.ptr={id:e.pointerId,last:cell};try{cv.setPointerCapture(e.pointerId);}catch(_){}return;}
+    for(let i=0;i<MKT.length;i++)if(inR(p,{x:384,y:58+i*30,w:150,h:26})){d.focus='tools';d.tool=i;mkTool(i);return;}return;}
+  if(MK.mode==='share'){MK.mode=null;SFX.back();return;}
+  for(let i=0;i<MK2_ROWS.length;i++){const R2=mk2RowRect(i);if(!inR(p,R2))continue;
+    if(i>=10||i===0||i===2){MK2.sel=i;mk2Activate(i);return;}
+    if(MK2.sel!==i){MK2.sel=i;SFX.move();return;}mk2Change(i,p.x<R2.x+R2.w*.62?-1:1);return;}
+  if(inR(p,{x:20,y:60,w:276,h:334})){MK2.sel=1;mk2Change(1,1);}},{capture:true,passive:false});
+addEventListener('pointermove',e=>{if(mode!=='maker'||!MK2.draw||!MK2.ptr||e.pointerId!==MK2.ptr.id)return;e.preventDefault();const cell=mkGridCell(mkGamePt(e));if(!cell||MK2.draw.fill)return;
+  const a=MK2.ptr.last,n=Math.max(Math.abs(cell.x-a.x),Math.abs(cell.y-a.y));for(let i=1;i<=n;i++)mkPaintAt(Math.round(a.x+(cell.x-a.x)*i/n),Math.round(a.y+(cell.y-a.y)*i/n));MK2.ptr.last=cell;MK2.draw.cx=cell.x;MK2.draw.cy=cell.y;},{capture:true,passive:false});
+const mkPtrEnd=e=>{if(MK2.ptr&&e.pointerId===MK2.ptr.id){MK2.ptr=null;if(MK2.draw&&MK2.draw.dirty){MK2.draw.dirty=false;saveWallet();}}};
+addEventListener('pointerup',mkPtrEnd,true);addEventListener('pointercancel',mkPtrEnd,true);
+// real-keyboard typing in the old name/code boxes now goes to the on-screen keyboard instead
+MK.typing=false;
+
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
