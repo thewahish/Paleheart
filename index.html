@@ -9206,6 +9206,30 @@ for(const[id,o]of NCE){const art=o.art;o.art=undefined;o.voice=o.voice||'#ffffff
 const _buzzHurt=hurt;hurt=function(n){const hp=B.php,sh=B.shield;const r=_buzzHurt.apply(this,arguments);try{if(navigator.vibrate&&(B.php!==hp||B.shield!==sh))navigator.vibrate(B.shield!==sh?[10,30,10]:25);}catch(_){}return r;};
 document.querySelectorAll('#pad .ab button').forEach(b=>b.addEventListener('pointerdown',()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in K)K[k]=0;document.querySelectorAll('#pad .on').forEach(b=>b.classList.remove('on'));}});
+// ---- trophy room v2: the list scrolls, so the reward box always fits (39 trophies pushed it off the screen)
+let achTop=0;
+drawAch=function(){g.fillStyle='#0a0814';g.fillRect(0,0,W,H);const n=ACH.length,half=Math.ceil(n/2),rh=21,y0=40,vis=14,got=ACH.filter(a=>wallet.ach[a.id]).length;
+  const selRow=achSel<half?achSel:achSel-half;if(selRow<achTop)achTop=selRow;if(selRow>achTop+vis-1)achTop=selRow-vis+1;achTop=Math.max(0,Math.min(achTop,half-vis));
+  g.font='bold 22px "Courier New",monospace';g.fillStyle='#ffd34d';g.fillText('TROPHIES',16,30);g.font=SMALL;g.fillStyle='#ffe27a';g.textAlign='right';g.fillText(`${got}/${n} unlocked  ·  X back`,W-16,30);g.textAlign='left';
+  ACH.forEach((a,i)=>{const col=i<half?0:1,r=(i<half?i:i-half)-achTop;if(r<0||r>=vis)return;const x=8+col*316,y=y0+r*rh,on=i===achSel,have=!!wallet.ach[a.id];
+    g.fillStyle=on?'#2a2210':have?'#14200e':'#0e0c16';rr(x,y,308,rh-2,5);g.fill();g.strokeStyle=on?'#ffd34d':have?'#8ad85a':'#2a2640';g.lineWidth=on?2.5:1.2;rr(x,y,308,rh-2,5);g.stroke();
+    g.font='bold 13px "Courier New",monospace';g.fillStyle=have?'#ffd34d':'#3a3650';g.fillText(have?'★':'☆',x+7,y+14);
+    g.font='bold 11px "Courier New",monospace';g.fillStyle=have?'#fff':'#8a86a0';g.fillText(a.name,x+24,y+13);
+    if(a.r)drawSkin(a.r,x+24+g.measureText(a.name).width+12,y+9,5,have?1:.55);
+    g.textAlign='right';g.font='bold 10px "Courier New",monospace';g.fillStyle=have?'#8ad85a':'#ffe27a';g.fillText(have?'DONE':`${a.g.toLocaleString()} G`,x+300,y+13);g.textAlign='left';});
+  // scroll arrows
+  g.fillStyle='#ffd34d';if(achTop>0){g.font='bold 12px "Courier New",monospace';g.textAlign='center';g.fillText('▲ more',W/2,y0-3);}
+  if(achTop+vis<half){g.font='bold 12px "Courier New",monospace';g.textAlign='center';g.fillText('▼ more',W/2,y0+vis*rh+9);}g.textAlign='left';
+  // the details box: what it is, how to get it, and exactly what you win
+  const a=ACH[achSel],have=!!wallet.ach[a.id],py=y0+vis*rh+14,ph=H-py-8;panel(14,py,612,ph);
+  const tx=a.r?118:30;if(a.r){g.save();drawSkin(a.r,66,py+ph/2,26,have?1:.45);g.restore();}
+  g.font='bold 16px "Courier New",monospace';g.fillStyle='#fff';g.fillText(a.name,tx,py+24);
+  g.textAlign='right';g.font=SMALL;g.fillStyle=have?'#8ad85a':'#ffe27a';g.fillText(have?'★ UNLOCKED':a.p?`${Math.min(a.p()[0],a.p()[1]).toLocaleString()} / ${a.p()[1].toLocaleString()}`:'not yet',612,py+24);g.textAlign='left';
+  g.font=SMALL;g.fillStyle='#ccd';const words=a.d.split(' ');let line='',ly=py+46;for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>600-tx&&line){g.fillText(line,tx,ly);line=w;ly+=17;}else line=t;}if(line)g.fillText(line,tx,ly);
+  const sk=a.r&&typeof SKIN_BY!=='undefined'&&SKIN_BY[a.r];
+  g.font='bold 14px "Courier New",monospace';g.fillStyle='#ffe27a';const rw=`REWARD: ${a.g.toLocaleString()} G`+(sk?`  +  SOUL: ${sk.name.toUpperCase()}`:'');g.fillText(rw,tx,py+ph-14);
+};
+
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
