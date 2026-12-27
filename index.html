@@ -9230,6 +9230,9 @@ drawAch=function(){g.fillStyle='#0a0814';g.fillRect(0,0,W,H);const n=ACH.length,
   g.font='bold 14px "Courier New",monospace';g.fillStyle='#ffe27a';const rw=`REWARD: ${a.g.toLocaleString()} G`+(sk?`  +  SOUL: ${sk.name.toUpperCase()}`:'');g.fillText(rw,tx,py+ph-14);
 };
 
+// ---- Support for everyone who already beat ASTERISK before the soul existed; The Architect trophy says so
+{const a=ACH.find(a=>a.id==='origin');if(a)a.d='Find and beat the secret boss, ASTERISK. Souls: ORIGIN, and SUPPORT for the win itself.';
+ try{fixWallet();if(wonAny(SECRET_ID)&&!wallet.skins.includes('sl_support')){wallet.skins.push('sl_support');saveWallet();}}catch(_){}}
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
