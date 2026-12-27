@@ -3,7 +3,9 @@
 A black-and-white, Undertale-style boss game that runs in your browser. No download needed.
 
 ## ▶ Play
-**https://thewahish.github.io/SOULBOUND/**
+**https://thewahish.github.io/Paleheart/**
+
+(The old /SOULBOUND/ link stopped working when the game was renamed. Your save is kept: it belongs to the website, not the link.)
 
 Works on computers and phones. Your save stays in your own browser.
 
@@ -22,11 +24,11 @@ It gets its own PALEHEART icon, opens full-screen, and works without internet af
 | X / Shift | Back |
 | M | Sound on / off |
 
-On a phone, use the on-screen buttons under the game.
+On a phone or tablet, use the on-screen controls: slide your thumb on the cross pad (corners go diagonally, the middle stops), Z to confirm, X to go back.
 
 ## What's inside
 - A tutorial fight the first time you play
-- 9 bosses (and a 10th, if you're ruthless enough to find her), 11 mini bosses, 22 monsters
+- 9 bosses (and a 10th, if you're ruthless enough to find her), 11 mini bosses, 34 monsters
 - FIGHT or SPARE every enemy — every boss has its own ACTs, dialogue and endings
 - Soul modes: green shield, purple threads, yellow shooting
 - Soul skins, fusions, trophies, a daily challenge, endless mode and a Boss Maker
